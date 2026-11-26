@@ -90,4 +90,8 @@ src/
 - [Tailwind CSS](https://tailwindcss.com/)
 - [Motion One](https://motion.dev/)
 
+## License
+
+Original code and documentation are released under the [MIT License](LICENSE). Separate terms and exclusions apply to personal content, brand logos, project media, and third-party assets; see [LICENSING.md](LICENSING.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full scope and attributions.
+
 ---
