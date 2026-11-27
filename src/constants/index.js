@@ -5,7 +5,7 @@ export const myProjects = [
     category: "B2B Lead Discovery & Signal Extraction",
     description: "An automated lead generation workflow that extracts business listings, measures site signals, and generates evidence-grounded outreach drafts.",
     subDescription: [
-      "Extracts local business listings across target locations with deterministic signal measurement across mobile load speed, meta tags, and contact channels.",
+      "Extracts local business listings across target locations with measured website signals across mobile load speed, HTTPS status, chat presence, and website availability.",
       "Generates evidence-backed outreach drafts using deterministic rule templates rather than LLM text generation.",
       "Provides an open read-only public sample (/demo) with masked contacts alongside an exportable lead review table.",
       "Scaffolds tenant isolation, credit tracking, and Stripe billing lifecycle components within a Next.js and FastAPI application structure."
@@ -31,19 +31,19 @@ export const myProjects = [
     id: 2,
     title: "SupportGenius AI",
     category: "Document Q&A & Support Console",
-    description: "A customer support console combining vector retrieval over indexed business documents with multi-provider model selection.",
+    description: "A customer support console combining vector retrieval over indexed business documents with server-configured model options.",
     subDescription: [
       "Serves an interactive Signal Desk interface backed by Node.js and Express 5 for document-grounded question answering.",
       "Performs semantic document chunk retrieval using in-memory vector embeddings and cosine similarity scoring.",
-      "Supports runtime provider selection across OpenAI, Google Gemini, and local Ollama model endpoints.",
-      "Manages anonymous cookie-backed session context with explicit session reset and conversational history clearing."
+      "Supports server-configured provider options across OpenAI, Google Gemini, and local Ollama model endpoints.",
+      "Manages anonymous cookie-backed session context with explicit session reset via POST /session."
     ],
     href: "https://supportgenius-ai.onrender.com/",
     source: "https://github.com/BradleyXiX/supportgeniusai",
     logo: "",
     image: "/assets/projects/supportgenius-ai.webp",
     imageDimensions: { width: 1440, height: 900 },
-    imageAlt: "SupportGenius AI Signal Desk console showing operator Q&A interface with answered inquiry and source document context",
+    imageAlt: "SupportGenius AI Signal Desk console showing operator interface with active customer inquiry and grounded answer dialogue",
     visibleStack: ["Node.js", "Express", "Vector Embeddings", "OpenAI API", "Gemini API", "JavaScript"],
     tags: [
       { id: 1, name: "NodeJS", path: "/assets/logos/node-js-icon.svg" },
@@ -69,7 +69,7 @@ export const myProjects = [
     logo: "",
     image: "/assets/projects/showtime.webp",
     imageDimensions: { width: 1440, height: 900 },
-    imageAlt: "Showtime movie reservation interface displaying featured film carousel, active screening dates, and movie cards",
+    imageAlt: "Showtime movie reservation interface displaying featured-film hero banner, active screening dates, and movie cards",
     visibleStack: ["React", "Node.js", "Express", "MongoDB", "TailwindCSS"],
     tags: [
       { id: 1, name: "React", path: "/assets/logos/react.svg" },
@@ -95,7 +95,7 @@ export const myProjects = [
     logo: "",
     image: "/assets/projects/dataturf.webp",
     imageDimensions: { width: 1440, height: 900 },
-    imageAlt: "DataTurf sports studio demo view displaying Premier League standings table, match results list, and demo sample banner",
+    imageAlt: "DataTurf sports studio demo view displaying top sample notification banner, stadium graphic, and head-to-head matchup selectors",
     visibleStack: ["Next.js", "React", "TypeScript", "TailwindCSS", "PostgreSQL", "Python"],
     tags: [
       { id: 1, name: "Next JS", path: "/assets/logos/nextjs-icon.svg" },
@@ -123,7 +123,7 @@ export const myProjects = [
     logo: "",
     image: "/assets/projects/cleargig.webp",
     imageDimensions: { width: 1440, height: 900 },
-    imageAlt: "ClearGig showcase screen displaying contractor project scoping methodology, workstream breakdowns, and interactive sample scenarios",
+    imageAlt: "ClearGig showcase screen displaying public headline, scope calculation methodology, and interactive sample scenario cards",
     visibleStack: ["Next.js", "Express", "Prisma ORM", "PostgreSQL", "TypeScript", "TailwindCSS"],
     tags: [
       { id: 1, name: "Next JS", path: "/assets/logos/nextjs-icon.svg" },
