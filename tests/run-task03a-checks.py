@@ -1,35 +1,44 @@
 import http.server
-import socketserver
+import functools
 import threading
 import os
 import sys
 from playwright.sync_api import sync_playwright
 
-PORT = 5199
+EXTERNAL_KIT_DIR = os.environ.get(
+    "EXTERNAL_KIT_DIR",
+    r"C:\Users\Admin\Documents\Codex\2026-11-20\i-was-to-give-you-the\outputs\portfolio-projects-redesign"
+)
+SCREENSHOTS_DIR = os.path.join(EXTERNAL_KIT_DIR, "receipts", "screenshots")
+os.makedirs(SCREENSHOTS_DIR, exist_ok=True)
+
 DIRECTORY = os.path.join(os.getcwd(), "dist")
 
 class DistHandler(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=DIRECTORY, **kwargs)
-
     def log_message(self, format, *args):
         pass
 
-print(f"Serving {DIRECTORY} on http://localhost:{PORT}...")
-httpd = socketserver.TCPServer(("", PORT), DistHandler)
+handler = functools.partial(DistHandler, directory=DIRECTORY)
+httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+PORT = httpd.server_address[1]
+print(f"Serving {DIRECTORY} on http://127.0.0.1:{PORT}...", flush=True)
 server_thread = threading.Thread(target=httpd.serve_forever, daemon=True)
 server_thread.start()
 
 try:
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True)
+        browser = pw.chromium.launch(
+            headless=True,
+            args=["--use-gl=angle", "--use-angle=d3d11"],
+        )
 
         # -------------------------------------------------------------
         # CHECK 1: Desktop persistent controls, keyboard activation & focus retention
         # -------------------------------------------------------------
-        print("\n=== CHECK 1: Desktop (1440x1000) Persistent Controls & Keyboard Activation ===")
+        print("\n=== CHECK 1: Desktop (1440x1000) Persistent Controls & Keyboard Activation ===", flush=True)
         page_desktop = browser.new_page(viewport={"width": 1440, "height": 1000})
-        page_desktop.goto(f"http://localhost:{PORT}/#Projects", wait_until="load")
+        page_desktop.set_default_timeout(15000)
+        page_desktop.goto(f"http://127.0.0.1:{PORT}/#Projects", wait_until="load")
         page_desktop.wait_for_selector("#Projects")
 
         # Verify exactly five persistent trigger buttons exist
@@ -65,9 +74,13 @@ try:
 
         # Tab onward reaches visible actions inside active panel
         page_desktop.keyboard.press("Tab")
-        tabbed_el_tag = page_desktop.evaluate("document.activeElement.tagName")
-        tabbed_el_text = page_desktop.evaluate("document.activeElement.innerText")
-        print(f" PASS: Tab onward reached: <{tabbed_el_tag}> '{tabbed_el_text}'.")
+        active_tag = page_desktop.evaluate("document.activeElement.tagName")
+        active_text = page_desktop.evaluate("document.activeElement.innerText.trim()")
+        active_href = page_desktop.evaluate("document.activeElement.getAttribute('href')")
+        assert active_tag == "A", f"Expected Tab to focus an anchor, got {active_tag}"
+        assert "View project" in active_text, f"Expected 'View project' action, got '{active_text}'"
+        assert active_href == "https://showtime-client-navy.vercel.app/", f"Unexpected href: {active_href}"
+        print(f" PASS: Tab explicitly focused expected visible 'View project' action: <{active_tag}> '{active_text}', href='{active_href}'.")
 
         # -------------------------------------------------------------
         # CHECK 2: aria-controls resolution & inactive content isolation
@@ -92,7 +105,7 @@ try:
         trig3_current.click()
         page_desktop.wait_for_timeout(100)
         assert trig3_current.get_attribute("aria-expanded") == "true"
-        state_label = trig3_current.query_selector(".projects-trigger-state").inner_text()
+        state_label = trig3_current.query_selector(".projects-trigger-state").text_content().strip()
         assert state_label == "Selected", f"Expected 'Selected' label, got '{state_label}'"
         print(" PASS: Reselecting active project keeps it open with 'Selected' label (no 'Collapse' promise).")
 
@@ -142,7 +155,7 @@ try:
         # -------------------------------------------------------------
         print("\n=== CHECK 5: 320px Viewport Section Overflow Check ===")
         page_320 = browser.new_page(viewport={"width": 320, "height": 800})
-        page_320.goto(f"http://localhost:{PORT}/#Projects", wait_until="load")
+        page_320.goto(f"http://127.0.0.1:{PORT}/#Projects", wait_until="load")
         page_320.wait_for_selector("#Projects")
 
         projects_sec = page_320.query_selector("#Projects")
@@ -169,11 +182,12 @@ try:
         assert btn_view is not None, "Primary action button should still be present with failed image"
         print(" PASS: Image fallback displayed and action buttons remain fully functional.")
 
-        # Save screenshots for evidence
-        scratch = r"C:\Users\Admin\.gemini\antigravity\brain\cea9069c-a342-4ee8-8ec5-c5b776ba2714\scratch"
-        page_desktop.screenshot(path=os.path.join(scratch, "gallery-desktop-simplified-1440.png"))
-        page_320.screenshot(path=os.path.join(scratch, "gallery-mobile-simplified-320.png"))
-        print(f" PASS: Visual inspection screenshots saved to {scratch}.")
+        # Save screenshots for evidence directly into external kit
+        desktop_cap = os.path.join(SCREENSHOTS_DIR, "gallery-desktop-simplified-1440.png")
+        mobile_cap = os.path.join(SCREENSHOTS_DIR, "gallery-mobile-simplified-320.png")
+        page_desktop.screenshot(path=desktop_cap)
+        page_320.screenshot(path=mobile_cap)
+        print(f" PASS: Visual inspection screenshots saved to {SCREENSHOTS_DIR}.")
 
         browser.close()
 finally:

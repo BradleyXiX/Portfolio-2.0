@@ -5,9 +5,10 @@ import React, { useState } from "react";
  * Renders a single persistent panel with:
  * 1. A persistent real button trigger that remains in the DOM at all times, across active/inactive states and all viewports.
  * 2. A persistent content region shell with stable ID matching aria-controls.
- * 3. Inactive regions are hidden visually and from keyboard/screen-readers (hidden attribute + inert).
- * 4. Expanded content prioritizes screenshot, title, short description, up to 3 visible stack tags, and two external actions.
- * 5. Detailed implementation bullets are housed in an optional native <details> disclosure.
+ * 3. Inactive regions are hidden visually and from keyboard/screen-readers (hidden attribute + inert={!isActive}).
+ * 4. Dedicated inner content wrapper (.projects-expanded-inner) with 150ms CSS opacity fade animation for immediate content availability without interaction delay.
+ * 5. Expanded content prioritizes screenshot, title, short description, up to 3 visible stack tags, and two external actions.
+ * 6. Detailed implementation bullets are housed in an optional native <details> disclosure.
  */
 export const EditorialProjectPanel = ({
   project,
@@ -57,13 +58,13 @@ export const EditorialProjectPanel = ({
 
       {/*
         Single persistent content region shell linked to trigger's aria-controls.
-        When inactive, hidden attribute ensures visual, keyboard, and accessibility exclusion.
+        When inactive, hidden attribute and React 19 boolean inert ensure visual, keyboard, and accessibility exclusion.
       */}
       <div
         id={panelId}
         className="projects-panel-content-region"
         hidden={!isActive}
-        inert={!isActive ? "" : undefined}
+        inert={!isActive}
       >
         {isActive ? (
           <div className="projects-expanded-inner">
