@@ -45,11 +45,10 @@ The following components were adapted from open-source UI libraries distributed 
   Copyright (c) Magic UI
   ```
 
-### Cobe (Globe Canvas Engine)
+### Cobe (Globe Canvas Engine Dependency)
 
-#### Globe Wrapper (`src/components/globe.jsx`)
-- **Component Pattern**: Aceternity UI ("GitHub Globe" pattern)
-- **Underlying Canvas Engine**: `cobe` (https://github.com/shuding/cobe)
+#### Canvas Engine Core (`cobe` package)
+- **Dependency**: `cobe` npm package (https://github.com/shuding/cobe)
 - **Engine Author**: Shu Ding
 - **Upstream Notice**:
   ```text
@@ -57,10 +56,11 @@ The following components were adapted from open-source UI libraries distributed 
 
   Copyright (c) 2021 Shu Ding
   ```
+- **Note**: The MIT terms below apply to the core `cobe` library engine. The React component wrapper (`src/components/globe.jsx`) is derived from Aceternity UI; see Section 3.
 
-### Applicable MIT License Text (Magic UI & Cobe)
+### Applicable MIT License Text (Magic UI & Cobe Core Engine)
 
-The following permission notice and disclaimer applies to the adapted Magic UI components and Cobe engine noted above:
+The following permission notice and disclaimer applies to the adapted Magic UI components and Cobe core engine noted above:
 
 ```text
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -75,7 +75,7 @@ copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONENFRINGEMENT. IN NO EVENT SHALL THE
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
@@ -84,13 +84,20 @@ SOFTWARE.
 
 ---
 
-## 3. Aceternity UI Components (Unverified Standalone License)
+## 3. Aceternity UI Components (Unverified Standalone Terms)
+
+The following components were adapted from Aceternity UI component patterns. The copied snippets do not bundle formal standalone MIT license headers or copyright statements, and this repository does not assert third-party website terms without a verified upstream terms reference. Their standalone licensing status remains unverified:
 
 ### FlipWords (`src/components/FlipWords.jsx`)
 - **Source**: [Aceternity UI](https://ui.aceternity.com/components/flip-words)
 - **Author**: Manu Arora (Aceternity UI)
 - **Credit in Source**: `// thanks for the fix Julian - https://github.com/Julian-AT`
-- **License & Provenance Status**: **Unverified Standalone License**. Aceternity UI provides copy-paste UI code snippets via its web platform for free use in personal and commercial web projects. However, the specific component snippet did not bundle a formal standalone MIT license file or copyright statement. While web terms allow usage, formal upstream MIT terms for this specific component revision cannot be certified and are explicitly noted as an unverified provenance limitation.
+- **Status**: Unverified standalone license; snippet lacks embedded license header.
+
+### Globe Component Wrapper (`src/components/globe.jsx`)
+- **Source**: [Aceternity UI](https://ui.aceternity.com/components/globe) ("GitHub Globe" pattern)
+- **Author**: Manu Arora (Aceternity UI)
+- **Status**: Unverified standalone license for the React wrapper pattern; the underlying `cobe` engine dependency is MIT-licensed as noted in Section 2.
 
 ---
 

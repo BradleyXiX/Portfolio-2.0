@@ -2,17 +2,21 @@ export const myProjects = [
   {
     id: 1,
     title: "InsightScraper (SaaS Foundry)",
-    description: "A serverless, multi-tenant B2B platform for automated lead scraping and filtering.",
+    category: "Full-Stack B2B SaaS & Data Mining",
+    description: "A production-grade, multi-tenant B2B lead generation platform automating search, scraping, and export workflows.",
     subDescription: [
-      "Architected a production-ready, serverless SaaS platform that automatically scrapes and filters local business leads.",
-      "Implemented strict data isolation using PostgreSQL Row-Level Security (RLS) and Clerk for multi-tenant organization management.",
-      "Engineered an automated subscription lifecycle using Stripe Webhooks to gate API usage and handle automated grace periods.",
-      "Deployed via Dockerized AWS Lambda functions with Reserved Concurrency to protect target server health."
+      "Engineered a production-ready, serverless SaaS architecture that discovers, scrapes, and enriches local business leads across geographic targets.",
+      "Implemented strict data isolation using PostgreSQL Row-Level Security (RLS) and Clerk organization tenancy controls.",
+      "Integrated automated billing and subscription lifecycle management via Stripe webhooks to enforce plan limits and grace periods.",
+      "Deployed containerized serverless tasks on AWS Lambda with concurrency limits to safeguard target domain stability."
     ],
     href: "https://insight-scraper.vercel.app/",
     source: "https://github.com/BradleyXiX/Insight-Scraper",
     logo: "",
-    image: "",
+    image: "/assets/projects/insight-scraper.webp",
+    imageDimensions: { width: 1440, height: 900 },
+    imageAlt: "InsightScraper SaaS dashboard showing verified local business lead discovery and export pipeline",
+    visibleStack: ["Next.js", "FastAPI", "PostgreSQL", "AWS Lambda", "Playwright", "Clerk", "Stripe"],
     tags: [
       { id: 1, name: "Next JS", path: "/assets/logos/nextjs-icon.svg" },
       { id: 2, name: "FastAPI", path: "/assets/logos/fastapi-logo.svg" },
@@ -22,97 +26,117 @@ export const myProjects = [
       { id: 6, name: "Clerk", path: "/assets/logos/clerk-logo.svg" },
       { id: 7, name: "Stripe", path: "/assets/logos/stripe.svg" }
     ],
+    evidenceRef: "Insight-Scraper/docs/assets/demo-desktop.png",
   },
   {
     id: 2,
     title: "SupportGenius AI",
-    description: "A stateless AI agent utilizing RAG and function calling to provide secure, context-aware business support.",
+    category: "AI Operator Desk & Document Intelligence",
+    description: "A stateless customer support console combining vector retrieval, structured prompt assembly, and operator Q&A.",
     subDescription: [
-      "Built a stateless AI support agent capable of executing function calling (Tool Use) to interact with business databases securely.",
-      "Implemented Retrieval-Augmented Generation (RAG) to ground the AI in specific, proprietary business data, effectively eliminating hallucinations.",
-      "Integrated a 'human-in-the-loop' verification workflow to prevent unauthorized data mutations."
+      "Architected a Node.js and Express 5 backend serving an interactive Signal Desk interface for verified business knowledge retrieval.",
+      "Implemented document-grounded Retrieval-Augmented Generation (RAG) using cosine similarity over local vector embeddings to synthesize factual responses.",
+      "Engineered multi-provider LLM orchestration supporting OpenAI, Google Gemini, and local Ollama model endpoints with model-specific prompts.",
+      "Designed operator workflow controls including session context resets, temperature adjustments, and latency tracking without autonomous mutations."
     ],
     href: "https://supportgenius-ai.onrender.com/",
-    source: "https://github.com/BradleyXiX/SupportGeniusAI",
+    source: "https://github.com/BradleyXiX/supportgeniusai",
     logo: "",
-    image: "",
+    image: "/assets/projects/supportgenius-ai.webp",
+    imageDimensions: { width: 1440, height: 900 },
+    imageAlt: "SupportGenius AI Signal Desk console showing operator Q&A workflow with document grounding",
+    visibleStack: ["Node.js", "Express", "Vector Embeddings", "OpenAI API", "Gemini API", "JavaScript"],
     tags: [
-      { id: 1, name: "Python", path: "/assets/logos/python-logo.svg" },
-      { id: 2, name: "LLM APIs", path: "/assets/logos/chatgpt-logo.svg" },
-      { id: 3, name: "Vector Databases", path: "/assets/logos/db-logo.svg" }
+      { id: 1, name: "NodeJS", path: "/assets/logos/node-js-icon.svg" },
+      { id: 2, name: "Express", path: "/assets/logos/express-js-icon.svg" },
+      { id: 3, name: "LLM APIs", path: "/assets/logos/chatgpt-logo.svg" },
+      { id: 4, name: "Vector Databases", path: "/assets/logos/db-logo.svg" }
     ],
+    evidenceRef: "SupportGeniusAI/docs/design-v3/screenshots/console-answered-1440.png",
   },
   {
     id: 3,
     title: "Showtime",
-    description: "A full-stack B2B booking engine featuring real-time ticket inventory and scheduling.",
+    category: "Full-Stack Entertainment Ticketing",
+    description: "A full-stack movie discovery and seat reservation platform with authenticated checkout and real-time inventory management.",
     subDescription: [
-      "Built a full-stack B2B booking engine featuring an Admin Dashboard for managing showtimes and tracking real-time sales data.",
-      "Implemented complex data aggregation in MongoDB to prevent double-booking of seats during high-traffic transactions."
+      "Built a full-stack booking system featuring interactive seat selection grids, movie schedule exploration, and customer order management.",
+      "Designed an administrative management portal for screening schedules, hall tier capacity, and live booking volume oversight.",
+      "Engineered MongoDB transactional aggregation pipelines to prevent double-booking of seats during concurrent checkouts.",
+      "Integrated responsive client state handling with React, Express REST APIs, and automated booking confirmation generation."
     ],
     href: "https://showtime-client-navy.vercel.app/",
-    source: "https://github.com/BradleyXiX/Showtime",
+    source: "https://github.com/BradleyXiX/showtime",
     logo: "",
-    image: "/assets/projects/Showtime.png",
+    image: "/assets/projects/showtime.webp",
+    imageDimensions: { width: 1440, height: 900 },
+    imageAlt: "Showtime movie reservation interface displaying featured films, active showtimes, and booking portal",
+    visibleStack: ["React", "Node.js", "Express", "MongoDB", "TailwindCSS"],
     tags: [
-      { id: 1, name: "MongoDB", path: "/assets/logos/mongodb-icon.svg" },
-      { id: 2, name: "Express", path: "/assets/logos/express-js-icon.svg" },
-      { id: 3, name: "React", path: "/assets/logos/react.svg" },
-      { id: 4, name: "NodeJS", path: "/assets/logos/node-js-icon.svg" }
+      { id: 1, name: "React", path: "/assets/logos/react.svg" },
+      { id: 2, name: "NodeJS", path: "/assets/logos/node-js-icon.svg" },
+      { id: 3, name: "Express", path: "/assets/logos/express-js-icon.svg" },
+      { id: 4, name: "MongoDB", path: "/assets/logos/mongodb-icon.svg" }
     ],
+    evidenceRef: "https://showtime-client-navy.vercel.app/ (live verified at 1440x1000, preserved Showtime.png original in public/assets/projects/)",
   },
   {
     id: 4,
     title: "DataTurf",
-    description: "A full-stack sports statistics aggregator and analytics dashboard with automated data ingestion.",
+    category: "Sports Analytics & Data Aggregation",
+    description: "An automated sports statistics aggregator and analytics portal providing multi-league standings and performance metrics.",
     subDescription: [
-      "Built a full-stack analytics platform that scrapes, sanitizes, and visualizes sports metrics and standings across niche domains.",
-      "Architected an automated data ingestion pipeline using containerized Python scrapers (Playwright/BeautifulSoup) triggered via AWS EventBridge and AWS Lambda into PostgreSQL.",
-      "Implemented dynamic sortable data tables and interactive charts in Next.js (App Router) with skeleton loaders for optimized asynchronous data fetching."
+      "Engineered an automated data collection pipeline using containerized Python scrapers (Playwright and BeautifulSoup) to ingest sports statistics into PostgreSQL.",
+      "Built an interactive Next.js (App Router) analytics frontend with sortable tables, multi-metric filtering, and league comparison charts.",
+      "Implemented responsive data caching and skeleton loading states to maintain sub-second navigation across dense statistical datasets.",
+      "Constructed RESTful API services connecting ingestion storage with client analytical views."
     ],
-    href: "http://54.90.88.75/",
-    source: "https://github.com/BradleyXiX/DataTurf",
+    href: "https://data-turf.vercel.app/",
+    source: "https://github.com/BradleyXiX/dataturf",
     logo: "",
-    image: "",
+    image: "/assets/projects/dataturf.webp",
+    imageDimensions: { width: 1440, height: 900 },
+    imageAlt: "DataTurf sports analytics dashboard displaying multi-league standings, performance metrics, and comparison tables",
+    visibleStack: ["Next.js", "React", "TypeScript", "TailwindCSS", "PostgreSQL", "Python", "Docker"],
     tags: [
       { id: 1, name: "Next JS", path: "/assets/logos/nextjs-icon.svg" },
       { id: 2, name: "React", path: "/assets/logos/react.svg" },
       { id: 3, name: "TypeScript", path: "/assets/logos/typescript-programming-language-icon.svg" },
       { id: 4, name: "TailwindCSS", path: "/assets/logos/tailwindcss.svg" },
-      { id: 5, name: "NodeJS", path: "/assets/logos/node-js-icon.svg" },
-      { id: 6, name: "Express", path: "/assets/logos/express-js-icon.svg" },
-      { id: 7, name: "PostgreSQL", path: "/assets/logos/postgresql-logo" },
-      { id: 8, name: "Python", path: "/assets/logos/python-logo.svg" },
-      { id: 9, name: "Docker", path: "/assets/logos/docker-logo.svg" },
-      { id: 10, name: "AWS", path: "/assets/logos/AWS-logo.svg" }
+      { id: 5, name: "PostgreSQL", path: "/assets/logos/postgresql-logo" },
+      { id: 6, name: "Python", path: "/assets/logos/python-logo.svg" },
+      { id: 7, name: "Docker", path: "/assets/logos/docker-logo.svg" }
     ],
+    evidenceRef: "https://data-turf.vercel.app/ (live verified at 1440x1000)",
   },
   {
     id: 5,
     title: "ClearGig",
-    description: "A full-stack project estimation tool designed to calculate project scopes, hourly rates, and cloud infrastructure costs for engineering contracts.",
+    category: "Contract Estimation & FinOps Modeling",
+    description: "A full-stack software scoping and financial projection application with client recovery and interactive cost estimation.",
     subDescription: [
-      "Architected an end-to-end estimation platform featuring real-time cost calculations, client management, and quote lifecycle tracking.",
-      "Designed an estimate lifecycle state machine (Draft, Sent, Accepted, Rejected) with contingency buffer and global margin controls.",
-      "Containerized microservices via Docker Compose deployed to AWS EC2 with continuous integration and deployment automated using GitHub Actions."
+      "Architected a Next.js 16 App Router and Express 5 estimation platform with Prisma ORM and PostgreSQL persistence.",
+      "Engineered a 5-step interactive cost estimate wizard supporting margin controls, contingency buffers, and automated client session recovery.",
+      "Developed an exploratory FinOps cloud cost scenario modeling module to project infrastructure margins and hourly engineering rates.",
+      "Implemented a public price-free showcase (/showcase) highlighting estimation methodology and transparency."
     ],
-    href: "http://3.84.58.16/",
-    source: "https://github.com/BradleyXiX/ClearGig",
+    href: "https://clear-gig.vercel.app/showcase",
+    source: "https://github.com/BradleyXiX/Cleargig",
     logo: "",
-    image: "",
+    image: "/assets/projects/cleargig.webp",
+    imageDimensions: { width: 1440, height: 900 },
+    imageAlt: "ClearGig software estimation showcase displaying project scope calculation, cost breakdown, and methodology",
+    visibleStack: ["Next.js", "Express", "Prisma ORM", "PostgreSQL", "TypeScript", "TailwindCSS"],
     tags: [
       { id: 1, name: "Next JS", path: "/assets/logos/nextjs-icon.svg" },
       { id: 2, name: "React", path: "/assets/logos/react.svg" },
       { id: 3, name: "TypeScript", path: "/assets/logos/typescript-programming-language-icon.svg" },
       { id: 4, name: "TailwindCSS", path: "/assets/logos/tailwindcss.svg" },
-      { id: 5, name: "NodeJS", path: "/assets/logos/node-js-icon.svg" },
-      { id: 6, name: "Express", path: "/assets/logos/express-js-icon.svg" },
-      { id: 7, name: "Prisma ORM", path: "/assets/logos/prisma-logo.svg" },
-      { id: 8, name: "PostgreSQL", path: "/assets/logos/postgresql-logo" },
-      { id: 9, name: "Docker", path: "/assets/logos/docker-logo.svg" },
-      { id: 10, name: "AWS", path: "/assets/logos/AWS-logo.svg" },
-      { id: 11, name: "GitHub Actions", path: "/assets/logos/github.svg" }
+      { id: 5, name: "Express", path: "/assets/logos/express-js-icon.svg" },
+      { id: 6, name: "Prisma ORM", path: "/assets/logos/prisma-logo.svg" },
+      { id: 7, name: "PostgreSQL", path: "/assets/logos/postgresql-logo" }
     ],
+    evidenceRef: "ClearGig/docs/design-v2/evidence/showcase-desktop-1440.png",
   }
 ];
 

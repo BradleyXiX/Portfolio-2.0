@@ -36,5 +36,5 @@ The MIT License does NOT apply to any of the following materials:
 ## 4. Unresolved Provenance & Open Questions
 
 - **Fan-Art Underlying Rights**: `tenhun_falling_spaceman_fanart.glb` was published by `wallmasterr` on Sketchfab under CC BY 4.0, but underlying intellectual property rights in the original Ten Hundred character concept have not been formally certified or cleared.
-- **Aceternity UI Snippet Terms**: `FlipWords.jsx` was adapted from Aceternity UI's public copy-paste component library. The component snippet contains attribution comments but lacks an embedded formal standalone MIT copyright header. Upstream website terms permit use, but formal standalone licensing remains unverified.
+- **Aceternity-Derived UI Components**: `FlipWords.jsx` and the `globe.jsx` React wrapper were adapted from Aceternity UI component patterns. While the underlying `cobe` engine dependency is MIT-licensed, the Aceternity component wrappers lack standalone license headers or verified upstream terms references, and their licensing status remains an unresolved provenance question.
 - **Tutorial Visual Media**: The exact original creators and stock licensing terms for parallax landscape images (`sky.jpg`, mountain layers) remain unverified.
