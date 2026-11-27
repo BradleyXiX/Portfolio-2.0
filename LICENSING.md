@@ -1,36 +1,40 @@
-# Licensing & Rights Notice
+# Licensing & Scope Notice
 
-## 1. Scope of the MIT License
+## 1. Scope of the MIT Grant
 
-The MIT License set forth in [`LICENSE`](LICENSE) applies exclusively to the original source code, application architecture, and technical documentation authored by Bradley Chiwo (2025–2026), including:
+The [MIT License](LICENSE) in this repository applies strictly and exclusively to original source code contributions and technical documentation authored by Bradley Chiwo (2025–2026) that he holds the legal right to license.
 
-- Application component structure and page section layouts (`src/App.jsx`, `src/sections/`, `src/components/Project.jsx`, `src/components/ProjectDetails.jsx`, `src/components/HeroText.jsx`, `src/components/CopyEmailButton.jsx`, `src/components/Card.jsx`, `src/components/Alert.jsx`, `src/components/Frameworks.jsx`, `src/components/Loader.jsx`, `src/components/ParallaxBackground.jsx`).
-- Build configuration, linters, and repository scaffolding (`vite.config.js`, `eslint.config.js`, `index.html`).
-- Repository documentation and audit receipts.
+- **Eligible Original Contributions**: Custom application logic, specific component integrations, custom state management, configuration adjustments (`vite.config.js`, `eslint.config.js`), and repository verification documentation.
+- **Tutorial & Template Scaffolding Clarification**: Early commits in this repository derived layout patterns and structural scaffolding from developer portfolio tutorial sources. Categorical ownership or authorship is not claimed over standard tutorial templates or common layout patterns; the MIT grant applies only to Bradley's original, eligible code contributions.
 
-## 2. Explicit Exclusions from the MIT Grant
+## 2. Explicit Exclusions from the MIT License
 
-The MIT License does NOT apply to the following materials within this repository:
+The MIT License does NOT apply to any of the following materials:
 
-1. **Personal Identity, Likeness, and Content**:
-   - The personal name, biography, résumé history, employment records, contact coordinates, and project descriptions authored by Bradley Chiwo. All rights reserved.
+1. **Personal Identity, Likeness, and Career Content**:
+   - The name, biography, professional CV/employment history, personal narrative, and contact details of Bradley Chiwo. All rights reserved.
 
-2. **3D Models and Fan Art**:
-   - `public/models/tenhun_falling_spaceman_fanart.glb`: Created by `wallmasterr` under CC BY 4.0, representing fan art of characters originated by Ten Hundred (Peter Robinson). Underlying fan art rights are not certified as cleared. Governed by CC BY 4.0; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+2. **Third-Party 3D Models and Fan Art**:
+   - `public/models/tenhun_falling_spaceman_fanart.glb`: Created by `wallmasterr` under CC BY 4.0, representing fan art based on visual motifs by artist Ten Hundred (Peter Robinson). Governed exclusively by [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); underlying character rights are uncertified. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
-3. **Brand Names, Trademarks, and Logos**:
-   - All third-party logos, wordmarks, and icons located in `public/assets/logos/` and `public/assets/socials/` (e.g., AWS, React, Python, Docker, PostgreSQL, Clerk, Stripe, GitHub, etc.) are the proprietary trademarks or service marks of their respective owners. They are used nominatively solely to identify technical proficiencies in CV items.
+3. **Brand Names, Trademarks, and Third-Party Logos**:
+   - Brand icons and company logos in `public/assets/logos/` and `public/assets/socials/` (including AWS, React, Python, Docker, PostgreSQL, Clerk, Stripe, GitHub, and others) are the property of their respective copyright and trademark owners. No trademark license or copyright grant is conveyed by this repository. Exclusion from the MIT license does not itself establish cleared nominative fair use or permission to display; these assets are entirely excluded from the repository's code grant.
 
-4. **Product Screenshots**:
-   - `public/assets/projects/Showtime.png` and related project media represent proprietary user interfaces of individual software products and are excluded from the code license.
+4. **Product Showcase Media**:
+   - `public/assets/projects/Showtime.png` and related project assets depict user interfaces of separate software applications and are excluded from the open-source license.
 
-5. **Visual Media & Background Artwork**:
-   - `public/assets/mountain-1.png`, `mountain-2.png`, `mountain-3.png`, `sky.jpg`, `planets.png`, and `coding-pov.png` represent visual illustration layers derived from tutorial or stock design sources. They are retained solely for presentation and are excluded from the code grant.
+5. **Background Art & Stock Visuals**:
+   - Illustration layers (`mountain-1.png`, `mountain-2.png`, `mountain-3.png`, `sky.jpg`, `planets.png`, `coding-pov.png`) derived from tutorial and stock artwork sources. Provenance remains unverified; they are excluded from the code grant.
 
-6. **Third-Party Code Components**:
-   - Third-party adapted components (`src/components/Astronaut.jsx`, `src/components/FlipWords.jsx`, `src/components/OrbitingCircles.jsx`, `src/components/Particles.jsx`, `src/components/globe.jsx`) are subject to their respective upstream licenses as specified in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+6. **Adapted Third-Party Code Components**:
+   - Components adapted from external libraries (`src/components/Astronaut.jsx`, `src/components/FlipWords.jsx`, `src/components/OrbitingCircles.jsx`, `src/components/Particles.jsx`, `src/components/globe.jsx`) remain governed by their applicable upstream terms as documented in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
-## 3. Unresolved Provenance & Open Questions
+## 3. Package Dependencies
 
-- **Character Rights**: The 3D model `tenhun_falling_spaceman_fanart.glb` is released on Sketchfab by wallmasterr under CC BY 4.0, but underlying character intellectual property rights from artist Ten Hundred are not certified as formally cleared.
-- **Parallax Raster Art**: The exact original source licensing of raster layers (`mountain-1.png`, `sky.jpg`, etc.) from early tutorial setup is unconfirmed; they are accordingly quarantined from the MIT grant.
+`package.json` and `package-lock.json` record dependency version metadata and SPDX license identifiers as declared by package maintainers. They do not embed full upstream license agreements. Full terms, notices, and disclaimers reside in individual installed package directories (`node_modules/`) and their upstream source repositories. A comprehensive legal audit of every transitive dependency has not been conducted.
+
+## 4. Unresolved Provenance & Open Questions
+
+- **Fan-Art Underlying Rights**: `tenhun_falling_spaceman_fanart.glb` was published by `wallmasterr` on Sketchfab under CC BY 4.0, but underlying intellectual property rights in the original Ten Hundred character concept have not been formally certified or cleared.
+- **Aceternity UI Snippet Terms**: `FlipWords.jsx` was adapted from Aceternity UI's public copy-paste component library. The component snippet contains attribution comments but lacks an embedded formal standalone MIT copyright header. Upstream website terms permit use, but formal standalone licensing remains unverified.
+- **Tutorial Visual Media**: The exact original creators and stock licensing terms for parallax landscape images (`sky.jpg`, mountain layers) remain unverified.
