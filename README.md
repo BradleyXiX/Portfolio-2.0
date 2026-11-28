@@ -2,12 +2,12 @@
 
 Personal engineering portfolio built with React, Vite, and Tailwind CSS, showcasing full-stack web applications across workflow automation, document retrieval, ticketing, sports analytics, and project scoping.
 
-- **Live Portfolio**: [bradleychiwo.netlify.app](https://bradleychiwo.netlify.app/)
+- **Live Portfolio**: [bradleychiwo.netlify.app](https://bradleychiwo.netlify.app/) *(published site; branch redesign changes go live after merge/deploy)*
 - **Contact**: [Bradjohn70@gmail.com](mailto:Bradjohn70@gmail.com) · [GitHub](https://github.com/BradleyXiX) · [LinkedIn](https://www.linkedin.com/in/bradley-john-chiwo/)
 
-![Revised Selected Work editorial gallery showing SupportGenius AI expanded alongside four collapsed project rails on desktop](docs/assets/projects-gallery-preview.webp)
+![Revised Selected Work editorial gallery showing the unobscured Featured Engineering Projects heading, InsightScraper expanded, and four collapsed project rails on desktop](docs/assets/projects-gallery-preview.webp)
 
-*Provisional preview captured at `1440×1000` from the local Task 04 production build (SupportGenius AI selected); pending replacement with the final verified capture in Task 06.*
+*Verified desktop capture (`1440×1000`, local production build on `design/portfolio-selected-work-v1` tested above commit `f66bc17`); see [docs/projects/verification.md](docs/projects/verification.md).*
 
 ## Selected Work
 
@@ -61,6 +61,7 @@ The contact section ([`src/sections/Contact.jsx`](src/sections/Contact.jsx)) use
 
 - [docs/projects/README.md](docs/projects/README.md) — Projects gallery architecture, data schema, and maintenance guide.
 - [docs/projects/content-and-media.md](docs/projects/content-and-media.md) — Verified project commits, live link audit, and preview image inventory.
+- [docs/projects/verification.md](docs/projects/verification.md) — Consolidated Task 06 browser matrix, reduced-motion checks, and lab performance measurements.
 - [LICENSING.md](LICENSING.md) — Scope of the MIT grant, explicit asset exclusions, and open provenance notes.
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — Upstream MIT notices, 3D model attribution, font license, and adapted UI component records.
 

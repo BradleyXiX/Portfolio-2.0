@@ -3,6 +3,7 @@
 .projects-gallery-section {
   position: relative;
   width: 100%;
+  scroll-margin-top: 5.5rem;
 }
 
 /* Header typography and accents */
@@ -58,6 +59,7 @@
   color: #ffffff;
   padding: 1.25rem 1.5rem;
   text-align: left;
+  scroll-margin-top: 5.5rem;
   transition: background 150ms ease, border-color 150ms ease;
 }
 
