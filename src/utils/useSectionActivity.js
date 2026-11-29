@@ -14,6 +14,24 @@ function getInitialReducedMotion() {
   return window.matchMedia(REDUCED_MOTION_QUERY).matches;
 }
 
+function parseVerticalRootMarginPx(rootMargin) {
+  if (typeof rootMargin !== "string") return { top: 0, bottom: 0 };
+  const parts = rootMargin.trim().split(/\s+/);
+  const toPx = (token) => {
+    const match = /^(-?\d+(?:\.\d+)?)px$/i.exec(token || "");
+    return match ? Number(match[1]) : 0;
+  };
+  if (parts.length === 1) {
+    const v = toPx(parts[0]);
+    return { top: v, bottom: v };
+  }
+  if (parts.length === 2) {
+    const v = toPx(parts[0]);
+    return { top: v, bottom: v };
+  }
+  return { top: toPx(parts[0]), bottom: toPx(parts[2]) };
+}
+
 /**
  * Tracks whether a section element intersects the viewport, whether the
  * document tab is visible, and whether the user prefers reduced motion.
@@ -31,16 +49,20 @@ export function useSectionActivity(targetRef, options = {}) {
     const element = targetRef?.current;
     if (!element) return undefined;
 
-    // Synchronize initial intersection state before first observer callback
-    const rect = element.getBoundingClientRect();
-    const vh = window.innerHeight || 0;
-    const initiallyInView = rect.bottom > -150 && rect.top < vh + 150;
-    setIsIntersecting(initiallyInView);
-
     if (typeof IntersectionObserver === "undefined") {
+      // Conservative fallback when IntersectionObserver is unavailable
       setIsIntersecting(true);
       return undefined;
     }
+
+    // Align initial synchronous viewport check with the configured rootMargin
+    const rect = element.getBoundingClientRect();
+    const { top: topMargin, bottom: bottomMargin } = parseVerticalRootMarginPx(rootMargin);
+    const vh = window.innerHeight || 0;
+    const isDisplayed = rect.width > 0 || rect.height > 0;
+    const initiallyInView =
+      isDisplayed && rect.bottom > -topMargin && rect.top < vh + bottomMargin;
+    setIsIntersecting(initiallyInView);
 
     const observer = new IntersectionObserver(
       (entries) => {

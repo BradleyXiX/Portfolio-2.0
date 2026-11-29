@@ -3,8 +3,8 @@
 import createGlobe from "cobe";
 import { useMotionValue, useSpring } from "motion/react";
 import { useEffect, useRef } from "react";
-
 import { twMerge } from "tailwind-merge";
+import { useSectionActivity } from "../utils/useSectionActivity";
 
 const MOVEMENT_DAMPING = 1400;
 
@@ -37,11 +37,20 @@ const GLOBE_CONFIG = {
 };
 
 export function Globe({ className, config = GLOBE_CONFIG }) {
-  let phi = 0;
-  let width = 0;
+  const containerRef = useRef(null);
   const canvasRef = useRef(null);
+  const globeRef = useRef(null);
+  const phiRef = useRef(0);
+  const widthRef = useRef(0);
   const pointerInteracting = useRef(null);
   const pointerInteractionMovement = useRef(0);
+
+  const { isVisible, prefersReducedMotion, shouldAnimate } = useSectionActivity(
+    containerRef,
+    { rootMargin: "100px 0px" }
+  );
+  const shouldAnimateRef = useRef(shouldAnimate);
+  shouldAnimateRef.current = shouldAnimate;
 
   const r = useMotionValue(0);
   const rs = useSpring(r, {
@@ -66,9 +75,11 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
   };
 
   useEffect(() => {
+    if (!canvasRef.current) return undefined;
+
     const onResize = () => {
       if (canvasRef.current) {
-        width = canvasRef.current.offsetWidth;
+        widthRef.current = canvasRef.current.offsetWidth;
       }
     };
 
@@ -77,25 +88,65 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
 
     const globe = createGlobe(canvasRef.current, {
       ...config,
-      width: width * 2,
-      height: width * 2,
+      width: widthRef.current * 2,
+      height: widthRef.current * 2,
       onRender: (state) => {
-        if (!pointerInteracting.current) phi += 0.005;
-        state.phi = phi + rs.get();
-        state.width = width * 2;
-        state.height = width * 2;
+        if (!pointerInteracting.current && shouldAnimateRef.current) {
+          phiRef.current += 0.005;
+        }
+        state.phi = phiRef.current + rs.get();
+        state.width = widthRef.current * 2;
+        state.height = widthRef.current * 2;
       },
     });
+    globeRef.current = globe;
 
-    setTimeout(() => (canvasRef.current.style.opacity = "1"), 0);
+    // Immediately align phenomenon's internal render loop with current activity state
+    if (!shouldAnimateRef.current && typeof globe.toggle === "function") {
+      globe.toggle(false);
+    }
+
+    const fadeTimer = setTimeout(() => {
+      if (canvasRef.current) {
+        canvasRef.current.style.opacity = "1";
+      }
+    }, 0);
+
     return () => {
+      clearTimeout(fadeTimer);
       globe.destroy();
+      globeRef.current = null;
       window.removeEventListener("resize", onResize);
     };
   }, [rs, config]);
 
+  // Pause/resume cobe's underlying phenomenon RAF + WebGL loop without recreating the instance
+  useEffect(() => {
+    const globe = globeRef.current;
+    if (!globe || typeof globe.toggle !== "function") return undefined;
+
+    if (shouldAnimate) {
+      globe.toggle(true);
+      return undefined;
+    }
+
+    if (isVisible && prefersReducedMotion) {
+      // Allow a brief initial paint for the map texture, then freeze the loop
+      const freezeTimer = setTimeout(() => {
+        if (globeRef.current && !shouldAnimateRef.current) {
+          globeRef.current.toggle(false);
+        }
+      }, 150);
+      return () => clearTimeout(freezeTimer);
+    }
+
+    globe.toggle(false);
+    return undefined;
+  }, [isVisible, prefersReducedMotion, shouldAnimate]);
+
   return (
     <div
+      ref={containerRef}
       className={twMerge(
         "mx-auto aspect-[1/1] w-full max-w-[600px]",
         className
