@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-const CopyEmailButton = () => {
+const CopyEmailButton = ({ className = "" }) => {
   const [copied, setCopied] = useState(false);
   const email = "BradJohn70@Gmail.com";
 
@@ -17,7 +17,10 @@ const CopyEmailButton = () => {
       onClick={copyToClipboard}
       whileHover={{ y: -5 }}
       whileTap={{ scale: 1.05 }}
-      className="relative px-1 py-4 text-sm text-center rounded-full font-extralight bg-primary w-[12rem] cursor-pointer overflow-hidden"
+      className={
+        className ||
+        "relative px-1 py-4 text-sm text-center rounded-full font-extralight bg-primary w-[12rem] cursor-pointer overflow-hidden"
+      }
     >
       <AnimatePresence mode="wait">
         {copied ? (

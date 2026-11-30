@@ -1,25 +1,25 @@
 import { useState } from "react";
 import { motion } from "motion/react"
-function Navigation() {
+function Navigation({ onLinkClick }) {
   return (
     <ul className="nav-ul">
       <li className="nav-li">
-        <a href="#Home" className="nav-link">
+        <a href="#Home" className="nav-link" onClick={onLinkClick}>
           Home
         </a>
       </li>
       <li className="nav-li">
-        <a href="#About" className="nav-link">
+        <a href="#About" className="nav-link" onClick={onLinkClick}>
           About
         </a>
       </li>
       <li className="nav-li">
-        <a href="#Projects" className="nav-link">
+        <a href="#Projects" className="nav-link" onClick={onLinkClick}>
           Projects
         </a>
       </li>
       <li className="nav-li">
-        <a href="#Contact" className="nav-link">
+        <a href="#Contact" className="nav-link" onClick={onLinkClick}>
           Contact
         </a>
       </li>
@@ -62,7 +62,7 @@ const Navbar = () => {
             transition={{duration: 1}}
             >
           <nav className="pb-5">
-            <Navigation />
+            <Navigation onLinkClick={() => setIsOpen(false)} />
           </nav>
         </motion.div>
       )}
