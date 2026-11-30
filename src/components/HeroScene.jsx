@@ -1,19 +1,85 @@
-import { Suspense, useEffect, useRef } from "react";
+import { Component, Suspense, useCallback, useEffect, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Float } from "@react-three/drei";
 import { easing } from "maath";
 import { Astronaut } from "./Astronaut";
-import Loader from "./Loader";
+
+class SceneCanvasErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    if (typeof this.props.onError === "function") {
+      this.props.onError("glb-load-error");
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return null;
+    }
+    return this.props.children;
+  }
+}
 
 export default function HeroScene({
   isMobile,
   isVisible,
   prefersReducedMotion,
   shouldAnimate,
+  onSceneReady,
+  onSceneError,
 }) {
+  const canvasElRef = useRef(null);
+  const contextLostHandlerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (canvasElRef.current && contextLostHandlerRef.current) {
+        canvasElRef.current.removeEventListener(
+          "webglcontextlost",
+          contextLostHandlerRef.current
+        );
+      }
+      canvasElRef.current = null;
+      contextLostHandlerRef.current = null;
+    };
+  }, []);
+
+  const handleCreated = useCallback(
+    ({ gl }) => {
+      const domElement = gl?.domElement;
+      if (!domElement) return;
+      if (canvasElRef.current && contextLostHandlerRef.current) {
+        canvasElRef.current.removeEventListener(
+          "webglcontextlost",
+          contextLostHandlerRef.current
+        );
+      }
+      const handleContextLost = (event) => {
+        event.preventDefault();
+        if (typeof onSceneError === "function") {
+          onSceneError("webgl-context-lost");
+        }
+      };
+      canvasElRef.current = domElement;
+      contextLostHandlerRef.current = handleContextLost;
+      domElement.addEventListener("webglcontextlost", handleContextLost, false);
+    },
+    [onSceneError]
+  );
+
   return (
     <Canvas
       camera={{ position: [0, 1, 3] }}
+      gl={{ alpha: true, antialias: true }}
+      onCreated={handleCreated}
       frameloop={
         shouldAnimate
           ? "always"
@@ -27,16 +93,19 @@ export default function HeroScene({
         shouldAnimate={shouldAnimate}
         prefersReducedMotion={prefersReducedMotion}
       />
-      <Suspense fallback={<Loader />}>
-        <Float enabled={shouldAnimate}>
-          <Astronaut
-            scale={isMobile && 0.23}
-            position={isMobile && [0, -1.5, 0]}
-            paused={!shouldAnimate}
-            reducedMotion={prefersReducedMotion}
-          />
-        </Float>
-      </Suspense>
+      <SceneCanvasErrorBoundary onError={onSceneError}>
+        <Suspense fallback={null}>
+          <Float enabled={shouldAnimate}>
+            <Astronaut
+              scale={isMobile && 0.23}
+              position={isMobile && [0, -1.5, 0]}
+              paused={!shouldAnimate}
+              reducedMotion={prefersReducedMotion}
+              onModelVisibleFrame={onSceneReady}
+            />
+          </Float>
+        </Suspense>
+      </SceneCanvasErrorBoundary>
       <Rig active={shouldAnimate} reducedMotion={prefersReducedMotion} />
     </Canvas>
   );

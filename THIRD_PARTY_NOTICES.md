@@ -7,6 +7,7 @@ This document details all third-party code, 3D assets, fonts, and dependencies i
 ## 1. 3D Model: "Tenhun Falling spaceman (FanArt)"
 
 - **File Location**: `public/models/tenhun_falling_spaceman_fanart.glb`
+- **Derived Artwork-Only Still Renders**: `public/assets/optimized/hero-astronaut-still.webp` (desktop `1440×1000`, transparent RGBA) and `public/assets/optimized/hero-astronaut-still-mobile.webp` (mobile `390×844`, transparent RGBA), captured directly from the rendered 3D model without page UI or copy; subject to the same CC BY 4.0 license and underlying-rights caveat below.
 - **Render Component**: `src/components/Astronaut.jsx`
 - **Model Author**: `wallmasterr` (https://sketchfab.com/wallmasterr)
 - **Source URL**: https://sketchfab.com/3d-models/tenhun-falling-spaceman-fanart-9fd80b6a259f41fd99e6f56eee686dc5
