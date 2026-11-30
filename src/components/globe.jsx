@@ -120,7 +120,8 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
   };
 
   useEffect(() => {
-    if (!canvasRef.current) return undefined;
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
 
     const onResize = () => {
       if (canvasRef.current) {
@@ -134,7 +135,42 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
     window.addEventListener("resize", onResize);
     onResize();
 
-    const globe = createGlobe(canvasRef.current, {
+    // Deterministic texture-readiness hook: cobe uploads its inline map PNG
+    // asynchronously via Image.onload -> gl.texImage2D(..., HTMLImageElement).
+    // Wrapping texImage2D on this canvas context triggers one redraw the exact
+    // moment the real map image uploads (regardless of delay), then unwraps.
+    const gl =
+      canvas.getContext("webgl2") ||
+      canvas.getContext("webgl") ||
+      canvas.getContext("experimental-webgl");
+    const origTexImage2D = gl ? gl.texImage2D : null;
+    let restoredTexHook = false;
+
+    const restoreTexHook = () => {
+      if (gl && origTexImage2D && !restoredTexHook) {
+        gl.texImage2D = origTexImage2D;
+        restoredTexHook = true;
+      }
+    };
+
+    if (gl && origTexImage2D) {
+      gl.texImage2D = function wrappedTexImage2D(...args) {
+        const res = origTexImage2D.apply(this, args);
+        const sourceArg = args[args.length - 1];
+        if (
+          typeof HTMLImageElement !== "undefined" &&
+          sourceArg instanceof HTMLImageElement
+        ) {
+          restoreTexHook();
+          if (isVisibleRef.current && !shouldAnimateRef.current) {
+            requestSingleFrame();
+          }
+        }
+        return res;
+      };
+    }
+
+    const globe = createGlobe(canvas, {
       ...config,
       width: widthRef.current * 2,
       height: widthRef.current * 2,
@@ -149,7 +185,6 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
     });
     globeRef.current = globe;
 
-    // Immediately align phenomenon's internal render loop with current activity state
     if (!shouldAnimateRef.current && typeof globe.toggle === "function") {
       globe.toggle(false);
     }
@@ -162,6 +197,7 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
 
     return () => {
       clearTimeout(fadeTimer);
+      restoreTexHook();
       cancelPendingFrame();
       globe.destroy();
       globeRef.current = null;
@@ -169,9 +205,7 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
     };
   }, [cancelPendingFrame, config, requestSingleFrame, rs]);
 
-  // Pause/resume cobe's underlying phenomenon RAF + WebGL loop and schedule
-  // bounded one-shot redraws when visible under reduced motion (including
-  // after cobe's async base64 map texture upload).
+  // Pause/resume cobe's underlying phenomenon RAF + WebGL loop
   useEffect(() => {
     const globe = globeRef.current;
     if (!globe || typeof globe.toggle !== "function") return undefined;
@@ -186,11 +220,7 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
 
     if (isVisible && prefersReducedMotion) {
       requestSingleFrame();
-      const t1 = setTimeout(requestSingleFrame, 80);
-      const t2 = setTimeout(requestSingleFrame, 240);
       return () => {
-        clearTimeout(t1);
-        clearTimeout(t2);
         cancelPendingFrame();
       };
     }

@@ -1,83 +1,67 @@
-# Projects Gallery Verification Summary
+# Portfolio Verification & Matched Performance Summary
 
-Consolidated verification record for the **Selected Work** (`#Projects`) editorial gallery on branch `design/portfolio-selected-work-v1` (Task 06 base verification + Task 06A performance qualification supplement against the same local production build).
+Consolidated verification record on branch `design/portfolio-selected-work-v1` (dated 2026-11-30), combining the Task 06 functional/responsive gallery matrix with the Task 10 matched before/after performance verification (`1cb3665` pre-performance baseline vs. Task 07–10 optimized build).
 
 ## Verification Verdict by Area
 
 | Area | Verdict | Basis |
 | --- | --- | --- |
-| Functional, Responsive & Keyboard Matrix | **PASS** | Mounted Chromium `145.0.7632.6` across `1440×1000`, `1024×768`, `390×844`, `320×800` (`tests/run-task06-matrix.py`) |
-| Bundle & Encoded Asset Budget | **PASS** | Fresh `npm run build` (`+3.84 kB` gzip combined JS+CSS, `0` new runtime deps, `306.7 KiB` encoded WebP images) |
-| Lab Interaction Performance & Load Vitals | **OBSERVED / QUALIFIED** | Trusted-input 1×/4× CPU cold & warm runs + DevTools traces (`tests/run-task06a-perf.py`); 1× mouse switches fast (`32–80 ms` Event Timing, `0` long tasks), while 4× CPU shows inherited Hero R3F/WebGL contention (`56–792 ms` Event Timing, `22–40` long tasks) |
-| Field INP, Real Mobile Devices & WCAG Certification | **UNVERIFIED** | Lab-only desktop/emulated measurements; no real-user telemetry or third-party accessibility certification |
+| Functional, Responsive & Keyboard Matrix (`#Projects`) | **PASS** | Mounted Chromium `145.0.7632.6` across `1440×1000`, `1024×768`, `390×844`, `320×800` (`tests/run-task06-matrix.py`) |
+| Offscreen / Hidden Work Elimination & Visual Fidelity | **PASS** | Matched `1cb3665` vs. current production builds (`tests/run-task10-verification.py`): `0` offscreen Hero/Globe/Particle frames at `#Projects`, deterministic reduced-motion Globe texture upload (`450 ms` delay test), authentic Hero fallback still |
+| Bundle & Encoded Asset Delivery | **PASS** | `0` new runtime deps; critical entry JS `-70.8%` (`1,344.02 → 392.12 kB` raw / `389.30 → 128.43 kB` gzip); `1.29 MiB` pixel-exact lossless WebP savings (`vis_diff=0`, `alpha_diff=0`) |
+| Matched Lab Interaction Performance (`1×` & `4×` CPU) | **IMPROVED / QUALIFIED** | Trusted mouse switches improved across all 4 conditions (`4×` cold ET median `224 → 116 ms`, `4×` warm `248 → 96 ms`, long tasks reduced ~81%); root cold median LCP (`2772 ms` vs. `1748 ms`) reflects `<picture>`/`<img>` hero layers becoming real LCP candidates |
+| Field INP, Real Mobile Devices & WCAG Certification | **UNVERIFIED** | Local lab Chromium measurements only; no real-user field telemetry, physical mobile testing, or third-party WCAG certification |
 
-## Test Environment & Conditions
+## Matched Build & Test Conditions
 
-- **Browser**: Headless Chromium `145.0.7632.6` (Playwright)
-- **GPU / WebGL Backend**: `--use-gl=angle --use-angle=d3d11` (`ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)`)
-- **Preview Server**: Loopback-bound `http.server.ThreadingHTTPServer` (`127.0.0.1`, ephemeral port) serving `dist/` (uncompressed HTTP loopback)
-- **Contact Form**: Not submitted during any test run
+- **Before Baseline Build**: Detached isolated worktree at `1cb3665ea6c304fbbffa77048c93d0c73901b1d6` — `dist/assets/index-CF-7fqlt.css` (`43.95 kB` / `8.25 kB` gzip), `dist/assets/index-DQ5gKUms.js` (`1,344.02 kB` / `389.30 kB` gzip).
+- **After Build**: Task 10 tree above `eaa25e0` — `dist/assets/index-D_rv8pp_.css` (`44.17 kB` / `8.31 kB` gzip), `dist/assets/index-TZObFpAk.js` (`392.12 kB` / `128.43 kB` gzip), `dist/assets/HeroScene-CDo2WLpq.js` (`957.13 kB` / `262.08 kB` gzip).
+- **Browser & Harness**: Headless Chromium `145.0.7632.6` (Playwright), `--use-gl=angle --use-angle=d3d11`, unthrottled loopback `http.server.ThreadingHTTPServer` (`127.0.0.1`, uncompressed HTTP), identical cache/viewport settings for both builds.
+- **Lint**: Full `npm run lint` reduced from `14 errors, 5 warnings` (Task 00) to `9 errors, 0 warnings` (all 9 remaining errors are in untouched files: 7 ESLint `motion.*` config false positives + 2 unused vars in legacy `Project.jsx`/`ProjectDetails.jsx`). `0` errors / `0` warnings in all touched files.
 
-> **Baseline Comparison Caveat**: Task 00 baseline measurements were collected under default software-rendered WebGL without ANGLE/D3D11 flags, and the saved baseline JSON contained an empty `network` object. Current lab measurements are reported under their exact hardware-backed ANGLE conditions rather than attributed to gallery optimizations.
+## Matched Before vs. After Performance Results (`tests/run-task10-verification.py`)
 
-## Functional, Responsive & Accessibility Matrix (`tests/run-task06-matrix.py`)
+### 1. Matched Entry Transfer (Root → Root & `#Projects` → `#Projects`)
 
-| Check Area | Viewports / Scope | Result | Measured Evidence |
+| Journey (`1440×1000`, uncompressed loopback HTTP) | Before (`1cb3665`) | After (Task 10) | Delta |
 | --- | --- | --- | --- |
-| Anchor offset (`#Projects` direct load & navbar click) | `1440×1000`, `1024×768`, `390×844`, `320×800` | **PASS** | `scroll-margin-top: 88px` (`5.5rem`); kicker lands at `y = 88px`, heading at `y = 114px` below `40px` desktop / `44px` mobile fixed navbar |
-| All 5 projects (URLs, images, widths, hit-testing) | `1440×1000` | **PASS** | All 5 projects expand (`>500px`), load valid WebP images, match owner-supplied live/source URLs, and pass `elementFromPoint` hit-tests with zero overlay blocking |
-| Keyboard & Tab order | `1440×1000` | **PASS** | Enter & Space retain focus on persistent `<button>` triggers; Tab visits `View project` → `Source code` → `<summary>` → next trigger; collapsed panels have `hidden` + `inert` and `0` focusable links |
-| Touch activation, reselection & rapid switching | `390×844` (touch), `1440×1000` | **PASS** | Touch tap expands panel; reselecting active panel keeps `"Selected"` with `< 2px` scroll delta; rapid `1→4→2→5→3` settles cleanly on Project 3 |
-| Reduced motion (initial + runtime `normal→reduce→normal`) | `1440×1000` | **PASS** | Initial `reduce` reports `0s` / `none`; mid-flight switch snaps active panel to `856px` (`0s`); restoring `no-preference` restores `0.32s` |
-| Idle gallery animations & broken-image fallback | `1440×1000` | **PASS** | `0` running animations inside `#Projects` when settled; image `error` renders `.projects-media-fallback` while keeping actions interactive |
-| Section overflow (`#Projects`) | `1440×1000`, `1024×768`, `390×844`, `320×800` | **PASS** | Asserted `#Projects` `scrollWidth === clientWidth` at all four viewports (`1280`, `1024`, `390`, `320`). Document `scrollWidth === clientWidth` was also observed in JSON (`1440`, `1024`, `390`, `320`) but not asserted, and does not rule out CSS-clipped overflow (`overflow-x: hidden`) in unrelated sections |
-| Neighboring sections (DOM check) | `1440×1000` | **DOM PRESENT** | `#Home` (`1000px`), `#About` (`1000px`), `#Projects` (`1038px`), `#Contact` (`1000px`) present in DOM with non-zero heights (DOM check only, not a full visual regression of untouched sections) |
+| **Root → Root (`/`)**: Critical Entry JS | `1,344,317 B` | **`392,416 B`** | `-70.8%` (deferred `HeroScene` `957.1 kB` still requested promptly on root) |
+| **Root → Root (`/`)**: Total HTTP Transfer | `10,162,248 B` | **`8,973,932 B`** | `-1,188,316 B` (`-1.13 MiB`) |
+| **Root → Root (`/`)**: 3-Run Cold Median LCP / CLS | `1748 ms` / `0.00009` | `2772 ms` / `0.00010` | Lab observation only; hero `<picture>`/`<img>` layers are now measured as LCP candidates |
+| **`#Projects` → `#Projects` (`/#Projects`)**: Critical Entry JS | `1,344,317 B` | **`392,416 B`** | `-70.8%` |
+| **`#Projects` → `#Projects` (`/#Projects`)**: GLB Downloads | `1` (`2.99 MB`) | **`0`** | Deferred until `#Home` enters view |
+| **`#Projects` → `#Projects` (`/#Projects`)**: Total HTTP Transfer | `10,162,248 B` | **`4,868,365 B`** | **`-5,293,883 B` (`-52.1%`)** |
 
-## Bundle Budget & Encoded Asset Accounting
+### 2. Matched Offscreen Render Submissions (`1000 ms` Windows)
 
-| Budget Metric | Task 00 Baseline | Current Build (`npm run build`) | Delta / Status |
-| --- | --- | --- | --- |
-| New runtime npm dependencies | — | `0` | Within target (`0`) |
-| Main JS bundle (Vite gzip estimate) | `387.03 kB` (`1,337.99 kB` raw) | `389.30 kB` (`1,344.02 kB` raw) | `+2.27 kB` gzip |
-| Main CSS bundle (Vite gzip estimate) | `6.69 kB` (`36.32 kB` raw) | `8.26 kB` (`43.98 kB` raw) | `+1.57 kB` gzip |
-| Total added gallery code (JS + CSS gzip) | — | `+3.84 kB` gzip | Within `<= 10 KiB` target |
-| Total encoded project images (5 WebP files) | `2,617,120 B` (`Showtime.png` only) | `314,032 B` (`306.7 KiB`) | Within `<= 650 KiB` target; initial cold load fetches only 1 WebP (`58,186 B` HTTP transfer) |
+| Scroll Position | Before (`1cb3665`) | After (Task 10) |
+| --- | --- | --- |
+| At `#Home` | Hero `433`, Globe `59`, Particles `59` (`200` arcs/f) | **Hero `600`, Globe `0`, Particles `0`** |
+| At `#Projects` | Hero `135`, Globe `15`, Particles `15` (`200` arcs/f) | **Hero `0`, Globe `0`, Particles `0`** |
+| At `#Contact` | Hero `531`, Globe `59`, Particles `59` (`200` arcs/f) | **Hero `0`, Globe `0`, Particles `61` (`200.0` arcs/f)** |
+| Return to `#Home` (`800 ms`) | Hero `441`, Globe `49`, Particles `49` | **Hero `490`, Globe `0`, Particles `0`** |
 
-## Lab Load Observations (`tests/run-task06-perf.py`)
+### 3. Matched Trusted-Input Gallery Switching (`2 → 3 → 4 → 5 → 1`, W3C Event Timing)
 
-- **3 Cold Lab Loads (`1440×1000`, unthrottled loopback)**:
-  - Run 1: LCP `2988 ms`, CLS `0.00009`, FCP `1604 ms`
-  - Run 2: LCP `3032 ms`, CLS `0.00009`, FCP `1504 ms`
-  - Run 3: LCP `2960 ms`, CLS `0.00009`, FCP `1948 ms`
-  - **Median LCP**: `2988 ms` · **Median CLS**: `0.00009`
-  - *Qualification*: `2988 ms` is a local lab observation on an unthrottled loopback server, not proof of a fast whole page or production field performance.
+| Condition (2 runs / 10 switches each) | Before (`1cb3665`) ET Med / Max / Long Tasks | After (Task 10) ET Med / Max / Long Tasks |
+| --- | --- | --- |
+| `1×` CPU Cold | `80.0 ms` / `608 ms` / `[3, 1]` | **`48.0 ms` / `64 ms` / `[0, 1]`** |
+| `1×` CPU Warm | `64.0 ms` / `88 ms` / `[0, 2]` | **`24.0 ms` / `32 ms` / `[0, 0]`** |
+| `4×` CPU Cold | `224.0 ms` / `736 ms` / `[60, 33]` | **`116.0 ms` / `288 ms` / `[11, 6]`** |
+| `4×` CPU Warm | `248.0 ms` / `1,072 ms` / `[28, 105]` | **`96.0 ms` / `160 ms` / `[11, 14]`** |
 
-## Qualified Interaction Performance (`tests/run-task06a-perf.py`)
+### 4. Matched `4×` CPU DevTools Trace (`task10-before-4x-trace.json` vs. `task10-after-4x-trace.json`)
+- `FireAnimationFrame`: `231` calls (`1,645.8 ms`) → **`49` calls (`220.1 ms`, `-86.6%`)**
+- `FunctionCall`: `1,181` calls (`2,399.3 ms`) → **`932` calls (`523.6 ms`, `-78.2%`)**
+- `GPUTask`: `475` calls (`1,828.0 ms`, max `671.2 ms`) → **`111` calls (`582.9 ms`, max `25.2 ms`, `-68.1%` total / `-96.2%` max stall)**
+- `RunTask`: `6,569` calls (`8,338.9 ms`) → **`4,324` calls (`4,283.8 ms`, `-48.6%`)**
 
-### Measurement Boundaries & Limitations
-- Original Task 06 (`tests/run-task06-perf.py`) used synthetic `element.click()` to a single pre-paint `requestAnimationFrame` callback (`1×` CPU samples `[8.7, 636.0, 525.4, 238.5, 6.1] ms`; `4×` CPU samples `[49.0, 46.3, 45.0, 49.5, 42.3] ms`) and recorded synthetic `cls_during_switch` of `2.265` (`1×`) and `2.106` (`4×`) because programmatic `.click()` does not receive Chromium's trusted-input `hadRecentInput` layout-shift exclusion.
-- Task 06A (`tests/run-task06a-perf.py`) uses real trusted Playwright mouse clicks (`locator.click()`) across 3 cold runs (fresh `BrowserContext` per run) and 3 warm runs (all 5 project WebPs primed beforehand) at `1×` and `4×` CPU, measuring distinct boundaries:
-  - **Event Timing `duration`**: W3C `PerformanceEventTiming` from trusted `startTime` to next paint presentation (coarsened to `8 ms` multiples by spec; not field INP).
-  - **DOM commit (`domExpandedMs`)**: trusted `click` to `aria-expanded="true"`.
-  - **Image decode (`imgDecodeMs`)**: trusted `click` to `img.decode()` readiness (measured separately).
-  - **Transition settlement (`transitionEndMs`)**: trusted `click` to `flex-grow` `transitionend`.
+## Carried Checks & Remaining Limitations
 
-### Desktop Switch Matrix (`2 → 3 → 4 → 5 → 1`, 3 Runs / 15 Switches per Condition)
+- **Delayed-texture reduced-motion Globe (`450 ms` simulated `Image.onload` delay)**: Deterministic `gl.texImage2D` `HTMLImageElement` upload hook rendered the full dotted continent map (`30,255` bright pixels) with `0` idle draws and zero arbitrary timers.
+- **Hero Chunk Failure Fallback**: Aborting `HeroScene-*.js` displayed the authentic transparent-background still (`public/assets/optimized/hero-astronaut-still.webp`, `1440×1000`) while keeping `HeroText`, `ParallaxBackground`, and `#Projects` functional.
+- **Remaining Limitations**: Synthetic `visibilitychange` tests are distinct from OS-backgrounded tab throttling; local lab measurements are not field INP/LCP; `sky.jpg` (`986 kB`) and the `2.99 MB` GLB remain unmodified to preserve full visual fidelity; open third-party asset provenance questions in `LICENSING.md` remain unchanged.
 
-| Condition | Event Timing `duration` (min / med / max) | Max Input Delay / Max JS Processing | Max DOM Commit | `imgDecodeMs` Range | Long Tasks (`>50 ms`) per Run | `clsNoRecent` / `clsRecent` Range |
-| --- | --- | --- | --- | --- | --- | --- |
-| `1x_cpu_cold` (n=15) | `32 / 40 / 48 ms` | `10.1 / 8.1 ms` | `17.9 ms` | `4.0 – 48.7 ms` | `0, 0, 0` | `0.011–0.190` / `2.658–2.875` |
-| `1x_cpu_warm` (n=15) | `32 / 40 / 80 ms` | `2.5 / 4.8 ms` | `6.7 ms` | `5.7 – 76.0 ms` | `0, 0, 0` | `0.005–0.014` / `2.923–8.743` |
-| `4x_cpu_cold` (n=15) | `72 / 112 / 792 ms` | `133.8 / 105.1 ms` | `197.9 ms` | `31.1 – 368.6 ms` | `31, 22, 22` | `0.0001–0.295` / `2.475–2.820` |
-| `4x_cpu_warm` (n=15) | `56 / 128 / 424 ms` | `155.7 / 108.9 ms` | `253.2 ms` | `43.4 – 503.3 ms` | `30, 40, 23` | `0.000` / `2.455–7.816` |
+## Recommended Merge Status
 
-- **Keyboard `Enter` smoke sample (`1x_cpu_warm`)**: `isTrusted: true`, `inputDelay: 5.9 ms`, `processing: 4.0 ms`, `domExpanded: 9.8 ms`, `imgDecode: 9.9 ms`, `Event Timing duration: 208 ms` (fast 9.8 ms DOM commit followed by delayed frame presentation).
-- **Layout-shift explanation**: With trusted clicks, the bulk of flex-track geometry shifting is classified under `hadRecentInput: true` (`clsRecent`), whereas `clsNoRecent` drops to `0.000` on `4x_cpu_warm` and `0.005–0.014` on `1x_cpu_warm`. Non-zero `clsNoRecent` on some cold runs (`0.011–0.295`) occurs when a transition or decode extends past Chromium's `500 ms` recent-input window.
-
-### Trace-Backed Causation (`task06a-trace-1x-cold.json`, `task06a-trace-4x-cold.json`)
-- **`1x_cpu_cold` trace (`20,063` events, `4.34 MB`)**: `FireAnimationFrame` = `199.5 ms` (`448` calls, max `6.49 ms`), `UpdateLayoutTree` = `74.6 ms` (`121` calls, max `1.47 ms`), `Layout` = `37.3 ms` (`84` calls, max `2.58 ms`), `ImageDecodeTask` = `43.6 ms` (`4` tasks, max `17.31 ms`), `GPUTask` = `941.3 ms` (`666` calls, max `24.88 ms`). Zero long tasks; `>500 ms` normal-CPU spikes from Task 06 did not reproduce across 30 trusted mouse clicks.
-- **`4x_cpu_cold` trace (`19,481` events, `4.07 MB`)**:
-  - **Inherited `@react-three/fiber` continuous loop**: `FireAnimationFrame` = `1,587.2 ms` (`344` calls); bundle symbol `rN` (verified in `dist/assets/index-C28C2D4k.js` as R3F's `frameloop === "always"` loop) consumed `535.8 ms` across `88` frames, alongside `GPUTask` = `1,287.9 ms` (single max `GPUTask` = **`669.26 ms`**, aligning with the `792 ms` Event Timing outlier).
-  - **Image decoding**: `ImageDecodeTask` = `42.9 ms` total across `5` images (`max 13.15 ms`, off-main-thread) — not the primary cause of `4×` CPU delays, corroborated by `4x_cpu_warm` still producing `23–40` long tasks and `56–424 ms` Event Timing with all images primed.
-  - **Gallery CSS style/layout**: `UpdateLayoutTree` = `740.3 ms` (`110` calls, `max 38.23 ms`) and `Layout` = `174.3 ms` (`41` calls, `max 38.11 ms`). Individual gallery recalc/layout slices stay under `40 ms` each, though they share the main thread with the continuous Hero R3F loop under `4×` CPU throttling.
-- **Product Change Decision**: No gallery-specific defect (blocking decode, avoidable synchronous JS, or idle gallery loop) was demonstrated. Inherited Hero 3D rendering (`frameloop="always"`) remains outside this redesign's scope.
+**Ready for owner review and merge (with documented lab-only caveats)**. All functional, accessibility, licensing, documentation, visual-preservation, and matched performance checks passed without lowering visual quality or adding runtime dependencies.

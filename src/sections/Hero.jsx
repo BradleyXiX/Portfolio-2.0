@@ -12,6 +12,19 @@ function isDirectNonHeroHash() {
   return Boolean(hash && hash !== "#Home");
 }
 
+function HeroSceneStill({ label }) {
+  return (
+    <img
+      src="/assets/optimized/hero-astronaut-still.webp"
+      alt={label}
+      width={1440}
+      height={1000}
+      decoding="async"
+      className="w-full h-full object-cover object-center pointer-events-none select-none"
+    />
+  );
+}
+
 class HeroCanvasErrorBoundary extends Component {
   constructor(props) {
     super(props);
@@ -27,9 +40,10 @@ class HeroCanvasErrorBoundary extends Component {
       return (
         <div
           className="w-full h-full pointer-events-none"
-          role="img"
-          aria-label="3D astronaut scene unavailable"
-        />
+          data-hero-fallback="error"
+        >
+          <HeroSceneStill label="3D astronaut scene fallback preview" />
+        </div>
       );
     }
     return this.props.children;
@@ -92,8 +106,10 @@ const Hero = () => {
               fallback={
                 <div
                   className="w-full h-full pointer-events-none"
-                  aria-hidden="true"
-                />
+                  data-hero-fallback="loading"
+                >
+                  <HeroSceneStill label="" />
+                </div>
               }
             >
               <HeroScene
