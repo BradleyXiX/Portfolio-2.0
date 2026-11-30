@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import Card from "../components/Card";
+import AboutWorkbench from "../components/AboutWorkbench";
 import { Globe } from "../components/globe";
 import CopyEmailButton from "../components/CopyEmailButton";
 import { Frameworks } from "../components/Frameworks";
@@ -8,7 +8,6 @@ import "./about-fieldbook.css";
 
 const About = () => {
   const sectionRef = useRef(null);
-  const workbenchRef = useRef(null);
 
   // When loaded directly at /#About, scroll synchronously after DOM mount so
   // the user lands at #About with navbar clearance and #Home stays offscreen.
@@ -121,62 +120,8 @@ const About = () => {
           <p className="about-collab-footnote">{collaboration.footnote}</p>
         </article>
 
-        {/* Row 2 Left: Interactive Workbench (Preserved Card Drag + Static List) */}
-        <article className="about-panel about-span-7">
-          <h3 className="about-section-title">{workbench.heading}</h3>
-          <p className="about-panel-copy">{workbench.helper}</p>
-
-          <div
-            ref={workbenchRef}
-            className="about-workbench-playfield"
-            data-workbench-playfield
-          >
-            {workbench.steps.map((step) => (
-              <Card
-                key={step.id}
-                containerRef={workbenchRef}
-                className="about-workbench-note"
-                style={{ rotate: `${step.rotation}deg` }}
-              >
-                <span className="about-note-tape" aria-hidden="true" />
-                <span className="about-note-number">{step.number}</span>
-                <span className="about-note-title">{step.title}</span>
-              </Card>
-            ))}
-          </div>
-
-          <ol className="about-process-list">
-            {workbench.steps.map((step) => (
-              <li key={step.id} className="about-process-item">
-                <span className="about-process-num">{step.number}</span>
-                <span>
-                  <strong>{step.title}</strong> — {step.description}
-                </span>
-              </li>
-            ))}
-          </ol>
-
-          <p className="about-practice-line">
-            {workbench.practicePrefix}{" "}
-            {workbench.practiceLinks.map((item, idx) => (
-              <span key={item.id}>
-                <a
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="about-inline-link"
-                >
-                  {item.label}
-                </a>
-                {idx < workbench.practiceLinks.length - 2
-                  ? ", "
-                  : idx === workbench.practiceLinks.length - 2
-                    ? ", and "
-                    : "."}
-              </span>
-            ))}
-          </p>
-        </article>
+        {/* Row 2 Left: Interactive Workbench (Preserved Card Drag + Accessible Controls + Static List) */}
+        <AboutWorkbench workbench={workbench} />
 
         {/* Row 2 Right: Grouped Stack Text + Contained Live Frameworks Orbit */}
         <article className="about-panel about-panel-secondary about-span-5">
@@ -221,7 +166,13 @@ const About = () => {
             {contactStrip.primaryAction.label}{" "}
             <span aria-hidden="true">↗</span>
           </a>
-          <CopyEmailButton className="about-copy-btn" />
+          <CopyEmailButton
+            email={contactStrip.copyEmail.payload}
+            idleLabel={contactStrip.copyEmail.idleLabel}
+            copiedLabel={contactStrip.copyEmail.copiedLabel}
+            errorMessage={contactStrip.copyEmail.errorMessage}
+            className="about-copy-btn"
+          />
         </div>
 
         <nav

@@ -270,17 +270,16 @@
 .about-workbench-playfield {
   position: relative;
   margin-top: 1rem;
-  padding: 1rem;
+  padding: 1.5rem 1rem;
   border-radius: 0.625rem;
   border: 1px solid var(--about-rule);
   background: rgba(3, 4, 18, 0.55);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 1rem 0.75rem;
   align-content: center;
   align-items: center;
   justify-items: center;
-  overflow: hidden;
 }
 
 .about-workbench-note {
@@ -300,8 +299,102 @@
   gap: 0.2rem;
 }
 
+.about-workbench-note.is-selected {
+  box-shadow: 0 0 0 2px var(--about-sand);
+}
+
 .about-workbench-note:active {
   cursor: grabbing;
+}
+
+.about-arrange-disclosure {
+  margin-top: 0.85rem;
+}
+
+.about-arrange-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--about-rule);
+  background: transparent;
+  color: var(--about-ink-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.about-arrange-summary:hover {
+  color: var(--about-ink);
+  border-color: var(--about-rule-strong);
+}
+
+.about-arrange-summary:focus-visible,
+.about-arrange-chip:focus-visible,
+.about-arrange-btn:focus-visible {
+  outline: 2px solid var(--about-sand);
+  outline-offset: 2px;
+}
+
+.about-arrange-panel {
+  margin-top: 0.65rem;
+  padding: 0.85rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--about-rule);
+  background: rgba(3, 4, 18, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.about-arrange-group,
+.about-arrange-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.about-arrange-chip,
+.about-arrange-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--about-rule-strong);
+  background: var(--about-panel);
+  color: var(--about-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.about-arrange-chip:hover,
+.about-arrange-btn:hover {
+  border-color: rgba(214, 153, 92, 0.65);
+  background: var(--about-panel-secondary);
+}
+
+.about-arrange-chip.is-active {
+  border-color: var(--about-sand);
+  color: var(--about-sand);
+}
+
+.about-arrange-reset {
+  border-color: rgba(214, 153, 92, 0.45);
+  color: var(--about-sand);
+}
+
+.about-arrange-status {
+  margin: 0;
+  min-height: 1.25rem;
+  font-size: 0.8125rem;
+  color: var(--about-ink-muted);
 }
 
 .about-note-tape {
@@ -482,11 +575,18 @@
   background: var(--about-sand-hover);
 }
 
+.about-copy-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
 .about-copy-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 2.75rem;
+  min-width: 9.75rem;
   padding: 0.65rem 1.15rem;
   border-radius: 0.5rem;
   background: var(--about-panel);
@@ -495,8 +595,24 @@
   font-size: 0.9375rem;
   font-weight: 500;
   cursor: pointer;
-  overflow: hidden;
   transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.about-copy-btn-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.about-copy-label {
+  white-space: nowrap;
+}
+
+.about-copy-status-error {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: #f3c48c;
 }
 
 .about-copy-btn:hover {
@@ -538,8 +654,8 @@
 
   .about-workbench-playfield {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    min-height: 12.25rem;
-    padding: 1.25rem;
+    min-height: 12.75rem;
+    padding: 2rem 1.5rem;
   }
 
   .about-process-list {
@@ -608,5 +724,18 @@
   .about-social-links {
     padding-left: 1.25rem;
     border-left: 1px solid var(--about-rule);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-text-link,
+  .about-inline-link,
+  .about-primary-cta,
+  .about-copy-btn,
+  .about-social-link,
+  .about-arrange-summary,
+  .about-arrange-chip,
+  .about-arrange-btn {
+    transition: none;
   }
 }

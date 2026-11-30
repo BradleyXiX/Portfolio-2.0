@@ -1,55 +1,108 @@
-import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-const CopyEmailButton = ({ className = "" }) => {
-  const [copied, setCopied] = useState(false);
-  const email = "BradJohn70@Gmail.com";
+import { useEffect, useRef, useState } from "react";
+import { CONTACT_EMAIL } from "../constants";
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(email);
-    setCopied(true);
+const CopyEmailButton = ({
+  email = CONTACT_EMAIL,
+  idleLabel = "Copy email",
+  copiedLabel = "Email copied",
+  errorMessage = "Couldn’t copy. Select the address below.",
+  className = "",
+  statusClassName = "",
+}) => {
+  const [status, setStatus] = useState("idle"); // "idle" | "copied" | "error"
+  const isMountedRef = useRef(true);
+  const requestIdRef = useRef(0);
+  const timerRef = useRef(null);
 
-    setTimeout(() => {
-      setCopied(false);
-    }, 2000);
-  };
-  return (
-    <motion.button
-      onClick={copyToClipboard}
-      whileHover={{ y: -5 }}
-      whileTap={{ scale: 1.05 }}
-      className={
-        className ||
-        "relative px-1 py-4 text-sm text-center rounded-full font-extralight bg-primary w-[12rem] cursor-pointer overflow-hidden"
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
       }
-    >
-      <AnimatePresence mode="wait">
-        {copied ? (
-          <motion.p
-            className="flex items-center justify-center gap-2"
-            key="copied"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.1, ease: "easeInOut" }}
-          >
-            <img src="assets/copy-done.svg" className="w-5" alt="copy Icon" />
-            Email has Copied
-          </motion.p>
-        ) : (
-          <motion.p
-            className="flex items-center justify-center gap-2"
-            key="copy"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.1 }}
-          >
-            <img src="assets/copy.svg" className="w-5" alt="copy icon" />
-            Copy Email Address
-          </motion.p>
-        )}
-      </AnimatePresence>
-    </motion.button>
+    };
+  }, []);
+
+  const clearResetTimer = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
+  const handleCopy = async () => {
+    const reqId = ++requestIdRef.current;
+    clearResetTimer();
+
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.clipboard ||
+      typeof navigator.clipboard.writeText !== "function"
+    ) {
+      setStatus("error");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(email);
+      if (!isMountedRef.current || requestIdRef.current !== reqId) {
+        return;
+      }
+      setStatus("copied");
+      timerRef.current = window.setTimeout(() => {
+        if (isMountedRef.current && requestIdRef.current === reqId) {
+          setStatus("idle");
+        }
+      }, 2500);
+    } catch {
+      if (!isMountedRef.current || requestIdRef.current !== reqId) {
+        return;
+      }
+      setStatus("error");
+    }
+  };
+
+  const isCopied = status === "copied";
+  const isError = status === "error";
+
+  return (
+    <span className="about-copy-wrap">
+      <button
+        type="button"
+        onClick={handleCopy}
+        className={
+          className ||
+          "relative px-4 py-3 text-sm text-center rounded-lg bg-primary cursor-pointer"
+        }
+        data-copy-status={status}
+      >
+        <span className="about-copy-btn-inner">
+          <img
+            src={isCopied ? "/assets/copy-done.svg" : "/assets/copy.svg"}
+            className="w-4 h-4 shrink-0"
+            alt=""
+            aria-hidden="true"
+          />
+          <span className="about-copy-label">
+            {isCopied ? copiedLabel : idleLabel}
+          </span>
+        </span>
+      </button>
+      <span
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className={
+          isError
+            ? statusClassName || "about-copy-status about-copy-status-error"
+            : "sr-only"
+        }
+      >
+        {isCopied ? copiedLabel : isError ? errorMessage : ""}
+      </span>
+    </span>
   );
 };
 
