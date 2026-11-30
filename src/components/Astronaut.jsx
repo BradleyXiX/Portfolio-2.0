@@ -9,28 +9,56 @@ Title: Tenhun Falling spaceman (FanArt)
 import React, { useEffect, useRef } from "react";
 import { useGLTF, useAnimations } from "@react-three/drei";
 import { useMotionValue, useSpring } from "motion/react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 
-export function Astronaut(props) {
+export function Astronaut({ paused = false, reducedMotion = false, ...props }) {
   const group = useRef();
+  const enteredRef = useRef(false);
+  const { invalidate } = useThree();
   const { nodes, materials, animations } = useGLTF(
     "/models/tenhun_falling_spaceman_fanart.glb"
   );
   const { actions } = useAnimations(animations, group);
-  useEffect(() => {
-    if (animations.length > 0) {
-      actions[animations[0].name]?.play();
-    }
-  }, [actions, animations]);
 
-  const yPosition = useMotionValue(5);
-  const ySpring = useSpring(yPosition, { damping: 30 });
   useEffect(() => {
-    ySpring.set(-1);
-  }, [ySpring]);
+    if (animations.length === 0) return;
+    const primaryAction = actions[animations[0].name];
+    if (!primaryAction) return;
+
+    if (!primaryAction.isRunning()) {
+      primaryAction.play();
+    }
+    primaryAction.paused = paused || reducedMotion;
+    if (reducedMotion) {
+      invalidate();
+    }
+  }, [actions, animations, invalidate, paused, reducedMotion]);
+
+  const yPosition = useMotionValue(reducedMotion ? -1 : 5);
+  const ySpring = useSpring(yPosition, { damping: 30 });
+
+  useEffect(() => {
+    if (reducedMotion) {
+      ySpring.jump(-1);
+      if (group.current) {
+        group.current.position.y = -1;
+      }
+      enteredRef.current = true;
+      invalidate();
+      return;
+    }
+
+    if (!enteredRef.current) {
+      enteredRef.current = true;
+      ySpring.set(-1);
+    }
+  }, [invalidate, reducedMotion, ySpring]);
+
   useFrame(() => {
+    if (!group.current || paused || reducedMotion) return;
     group.current.position.y = ySpring.get();
   });
+
   return (
     <group
       ref={group}

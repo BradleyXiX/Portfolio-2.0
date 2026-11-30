@@ -2,11 +2,12 @@
 
 import createGlobe from "cobe";
 import { useMotionValue, useSpring } from "motion/react";
-import { useEffect, useRef } from "react";
-
+import { useCallback, useEffect, useRef } from "react";
 import { twMerge } from "tailwind-merge";
+import { useSectionActivity } from "../utils/useSectionActivity";
 
 const MOVEMENT_DAMPING = 1400;
+const REDUCED_DRAG_DAMPING = 220;
 
 const GLOBE_CONFIG = {
   width: 800,
@@ -37,11 +38,25 @@ const GLOBE_CONFIG = {
 };
 
 export function Globe({ className, config = GLOBE_CONFIG }) {
-  let phi = 0;
-  let width = 0;
+  const containerRef = useRef(null);
   const canvasRef = useRef(null);
+  const globeRef = useRef(null);
+  const phiRef = useRef(0);
+  const widthRef = useRef(0);
+  const pendingFrameRef = useRef(null);
   const pointerInteracting = useRef(null);
   const pointerInteractionMovement = useRef(0);
+
+  const { isVisible, prefersReducedMotion, shouldAnimate } = useSectionActivity(
+    containerRef,
+    { rootMargin: "100px 0px" }
+  );
+  const isVisibleRef = useRef(isVisible);
+  const prefersReducedMotionRef = useRef(prefersReducedMotion);
+  const shouldAnimateRef = useRef(shouldAnimate);
+  isVisibleRef.current = isVisible;
+  prefersReducedMotionRef.current = prefersReducedMotion;
+  shouldAnimateRef.current = shouldAnimate;
 
   const r = useMotionValue(0);
   const rs = useSpring(r, {
@@ -49,6 +64,36 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
     damping: 30,
     stiffness: 100,
   });
+
+  const cancelPendingFrame = useCallback(() => {
+    if (pendingFrameRef.current != null) {
+      window.cancelAnimationFrame(pendingFrameRef.current);
+      pendingFrameRef.current = null;
+    }
+  }, []);
+
+  /**
+   * Coalesced one-shot render using phenomenon's supported render() method
+   * when the continuous loop is paused (shouldRender === false). Never draws
+   * while offscreen or hidden.
+   */
+  const requestSingleFrame = useCallback(() => {
+    if (!globeRef.current || !isVisibleRef.current || shouldAnimateRef.current) {
+      return;
+    }
+    if (pendingFrameRef.current != null) return;
+    pendingFrameRef.current = window.requestAnimationFrame(() => {
+      pendingFrameRef.current = null;
+      if (
+        globeRef.current &&
+        isVisibleRef.current &&
+        !shouldAnimateRef.current &&
+        typeof globeRef.current.render === "function"
+      ) {
+        globeRef.current.render();
+      }
+    });
+  }, []);
 
   const updatePointerInteraction = (value) => {
     pointerInteracting.current = value;
@@ -61,41 +106,132 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
     if (pointerInteracting.current !== null) {
       const delta = clientX - pointerInteracting.current;
       pointerInteractionMovement.current = delta;
-      r.set(r.get() + delta / MOVEMENT_DAMPING);
+      if (prefersReducedMotionRef.current) {
+        // Direct manipulation in reduced motion: immediate angle update + one-shot redraw, no spring tail
+        pointerInteracting.current = clientX;
+        const next = r.get() + delta / REDUCED_DRAG_DAMPING;
+        r.jump(next);
+        rs.jump(next);
+        requestSingleFrame();
+      } else {
+        r.set(r.get() + delta / MOVEMENT_DAMPING);
+      }
     }
   };
 
   useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+
     const onResize = () => {
       if (canvasRef.current) {
-        width = canvasRef.current.offsetWidth;
+        widthRef.current = canvasRef.current.offsetWidth;
+        if (isVisibleRef.current && !shouldAnimateRef.current) {
+          requestSingleFrame();
+        }
       }
     };
 
     window.addEventListener("resize", onResize);
     onResize();
 
-    const globe = createGlobe(canvasRef.current, {
+    // Deterministic texture-readiness hook: cobe uploads its inline map PNG
+    // asynchronously via Image.onload -> gl.texImage2D(..., HTMLImageElement).
+    // Wrapping texImage2D on this canvas context triggers one redraw the exact
+    // moment the real map image uploads (regardless of delay), then unwraps.
+    const gl =
+      canvas.getContext("webgl2") ||
+      canvas.getContext("webgl") ||
+      canvas.getContext("experimental-webgl");
+    const origTexImage2D = gl ? gl.texImage2D : null;
+    let restoredTexHook = false;
+
+    const restoreTexHook = () => {
+      if (gl && origTexImage2D && !restoredTexHook) {
+        gl.texImage2D = origTexImage2D;
+        restoredTexHook = true;
+      }
+    };
+
+    if (gl && origTexImage2D) {
+      gl.texImage2D = function wrappedTexImage2D(...args) {
+        const res = origTexImage2D.apply(this, args);
+        const sourceArg = args[args.length - 1];
+        if (
+          typeof HTMLImageElement !== "undefined" &&
+          sourceArg instanceof HTMLImageElement
+        ) {
+          restoreTexHook();
+          if (isVisibleRef.current && !shouldAnimateRef.current) {
+            requestSingleFrame();
+          }
+        }
+        return res;
+      };
+    }
+
+    const globe = createGlobe(canvas, {
       ...config,
-      width: width * 2,
-      height: width * 2,
+      width: widthRef.current * 2,
+      height: widthRef.current * 2,
       onRender: (state) => {
-        if (!pointerInteracting.current) phi += 0.005;
-        state.phi = phi + rs.get();
-        state.width = width * 2;
-        state.height = width * 2;
+        if (!pointerInteracting.current && shouldAnimateRef.current) {
+          phiRef.current += 0.005;
+        }
+        state.phi = phiRef.current + rs.get();
+        state.width = widthRef.current * 2;
+        state.height = widthRef.current * 2;
       },
     });
+    globeRef.current = globe;
 
-    setTimeout(() => (canvasRef.current.style.opacity = "1"), 0);
+    if (!shouldAnimateRef.current && typeof globe.toggle === "function") {
+      globe.toggle(false);
+    }
+
+    const fadeTimer = setTimeout(() => {
+      if (canvasRef.current) {
+        canvasRef.current.style.opacity = "1";
+      }
+    }, 0);
+
     return () => {
+      clearTimeout(fadeTimer);
+      restoreTexHook();
+      cancelPendingFrame();
       globe.destroy();
+      globeRef.current = null;
       window.removeEventListener("resize", onResize);
     };
-  }, [rs, config]);
+  }, [cancelPendingFrame, config, requestSingleFrame, rs]);
+
+  // Pause/resume cobe's underlying phenomenon RAF + WebGL loop
+  useEffect(() => {
+    const globe = globeRef.current;
+    if (!globe || typeof globe.toggle !== "function") return undefined;
+
+    if (shouldAnimate) {
+      cancelPendingFrame();
+      globe.toggle(true);
+      return undefined;
+    }
+
+    globe.toggle(false);
+
+    if (isVisible && prefersReducedMotion) {
+      requestSingleFrame();
+      return () => {
+        cancelPendingFrame();
+      };
+    }
+
+    cancelPendingFrame();
+    return undefined;
+  }, [cancelPendingFrame, isVisible, prefersReducedMotion, requestSingleFrame, shouldAnimate]);
 
   return (
     <div
+      ref={containerRef}
       className={twMerge(
         "mx-auto aspect-[1/1] w-full max-w-[600px]",
         className
