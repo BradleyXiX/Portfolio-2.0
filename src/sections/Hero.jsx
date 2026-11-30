@@ -29,6 +29,15 @@ function isWebGLSupported() {
   }
 }
 
+function shouldWithholdAuto3D() {
+  if (typeof navigator === "undefined") return false;
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (!conn) return false;
+  if (conn.saveData === true) return true;
+  if (conn.effectiveType === "slow-2g" || conn.effectiveType === "2g") return true;
+  return false;
+}
+
 function HeroSceneStill({ label }) {
   return (
     <picture className="block w-full h-full pointer-events-none select-none">
@@ -43,6 +52,7 @@ function HeroSceneStill({ label }) {
         width={1440}
         height={1000}
         decoding="async"
+        fetchPriority="high"
         className="w-full h-full object-cover object-center pointer-events-none select-none"
       />
     </picture>
@@ -92,9 +102,11 @@ const Hero = () => {
     () => !isDirectNonHeroHash()
   );
   const [HeroSceneComponent, setHeroSceneComponent] = useState(null);
-  const [sceneStatus, setSceneStatus] = useState(() =>
-    !isDirectNonHeroHash() ? "loading" : "idle"
-  );
+  const [userRequested3D, setUserRequested3D] = useState(false);
+  const [sceneStatus, setSceneStatus] = useState(() => {
+    if (isDirectNonHeroHash()) return "idle";
+    return shouldWithholdAuto3D() ? "deferred" : "loading";
+  });
 
   useEffect(() => {
     return () => {
@@ -122,10 +134,15 @@ const Hero = () => {
     }
   }, [isVisible, readyToObserveHashEntry, shouldMountScene]);
 
-  // Load HeroScene once when enhancement is requested, guarded against
-  // unsupported WebGL, unmount, and late-resolving imports.
+  // Schedule HeroScene after essential first paint commits, respecting Save-Data
+  // unless explicitly requested by the user, and guarded against unmount/late resolves.
   useEffect(() => {
     if (!shouldMountScene || HeroSceneComponent || sceneStatus === "error") {
+      return undefined;
+    }
+
+    if (shouldWithholdAuto3D() && !userRequested3D) {
+      setSceneStatus("deferred");
       return undefined;
     }
 
@@ -138,19 +155,28 @@ const Hero = () => {
     const activeGen = ++generationRef.current;
     setSceneStatus("loading");
 
-    import("../components/HeroScene")
-      .then((mod) => {
+    let raf2 = null;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
         if (generationRef.current !== activeGen) return;
-        setHeroSceneComponent(() => mod.default);
-      })
-      .catch(() => {
-        if (generationRef.current !== activeGen) return;
-        setHeroSceneComponent(null);
-        setSceneStatus("error");
+        import("../components/HeroScene")
+          .then((mod) => {
+            if (generationRef.current !== activeGen) return;
+            setHeroSceneComponent(() => mod.default);
+          })
+          .catch(() => {
+            if (generationRef.current !== activeGen) return;
+            setHeroSceneComponent(null);
+            setSceneStatus("error");
+          });
       });
+    });
 
-    return undefined;
-  }, [HeroSceneComponent, sceneStatus, shouldMountScene]);
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      if (raf2 != null) window.cancelAnimationFrame(raf2);
+    };
+  }, [HeroSceneComponent, sceneStatus, shouldMountScene, userRequested3D]);
 
   // Bounded timeout while visible and loading: stop stalled enhancement and
   // keep the clean artwork-only poster rather than revealing an empty canvas.
@@ -189,7 +215,7 @@ const Hero = () => {
       className="flex items-start justify-center md:items-start md:justify-start min-h-screen overflow-hidden c-space"
     >
       <HeroText />
-      <ParallaxBackground />
+      <ParallaxBackground shouldLoadMedia={shouldMountScene} />
       <figure
         className="absolute inset-0 z-0"
         style={{ width: "100vw", height: "100vh" }}
@@ -219,16 +245,33 @@ const Hero = () => {
         {shouldMountScene && !isSceneReady ? (
           <div
             className="absolute inset-0 w-full h-full pointer-events-none"
-            data-hero-fallback={sceneStatus === "error" ? "error" : "loading"}
+            data-hero-fallback={
+              sceneStatus === "error"
+                ? "error"
+                : sceneStatus === "deferred"
+                  ? "deferred"
+                  : "loading"
+            }
           >
             <HeroSceneStill
               label={
-                sceneStatus === "error"
+                sceneStatus === "error" || sceneStatus === "deferred"
                   ? "3D astronaut scene fallback preview"
                   : ""
               }
             />
           </div>
+        ) : null}
+
+        {sceneStatus === "deferred" ? (
+          <button
+            type="button"
+            data-hero-load-3d="true"
+            onClick={() => setUserRequested3D(true)}
+            className="absolute bottom-6 right-6 z-20 rounded-full border border-white/20 bg-primary/80 px-4 py-2 text-xs font-medium text-neutral-200 backdrop-blur-md transition hover:border-white/40 hover:text-white cursor-pointer"
+          >
+            Load 3D scene
+          </button>
         ) : null}
       </figure>
     </section>

@@ -1,4 +1,8 @@
-const ParallaxBackground = () => {
+const ParallaxBackground = ({ shouldLoadMedia = true }) => {
+  if (!shouldLoadMedia) {
+    return <section className="absolute inset-0 bg-black/40" aria-hidden="true" />;
+  }
+
   return (
     <section className="absolute inset-0 bg-black/40">
       <div className="relative h-screen overflow-y-hidden">
@@ -25,6 +29,7 @@ const ParallaxBackground = () => {
             height={1020}
             loading="eager"
             decoding="async"
+            fetchPriority="low"
             className="w-full h-full object-cover object-bottom"
           />
         </picture>
@@ -39,6 +44,7 @@ const ParallaxBackground = () => {
             height={1020}
             loading="eager"
             decoding="async"
+            fetchPriority="low"
             className="w-full h-full object-cover object-bottom"
           />
         </picture>
@@ -53,6 +59,7 @@ const ParallaxBackground = () => {
             height={1020}
             loading="eager"
             decoding="async"
+            fetchPriority="low"
             className="w-full h-full object-cover object-bottom"
           />
         </picture>
@@ -67,6 +74,7 @@ const ParallaxBackground = () => {
             height={1020}
             loading="eager"
             decoding="async"
+            fetchPriority="low"
             className="w-full h-full object-cover object-bottom"
           />
         </picture>
