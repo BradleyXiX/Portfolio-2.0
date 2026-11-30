@@ -37,7 +37,7 @@ const GLOBE_CONFIG = {
   ],
 };
 
-export function Globe({ className, config = GLOBE_CONFIG }) {
+export function Globe({ className, canvasClassName, config = GLOBE_CONFIG }) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const globeRef = useRef(null);
@@ -125,14 +125,22 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
 
     const onResize = () => {
       if (canvasRef.current) {
-        widthRef.current = canvasRef.current.offsetWidth;
-        if (isVisibleRef.current && !shouldAnimateRef.current) {
-          requestSingleFrame();
+        const nextWidth = canvasRef.current.offsetWidth;
+        if (nextWidth > 0 && nextWidth !== widthRef.current) {
+          widthRef.current = nextWidth;
+          if (isVisibleRef.current && !shouldAnimateRef.current) {
+            requestSingleFrame();
+          }
         }
       }
     };
 
     window.addEventListener("resize", onResize);
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== "undefined" && containerRef.current) {
+      resizeObserver = new ResizeObserver(onResize);
+      resizeObserver.observe(containerRef.current);
+    }
     onResize();
 
     // Deterministic texture-readiness hook: cobe uploads its inline map PNG
@@ -201,6 +209,7 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
       cancelPendingFrame();
       globe.destroy();
       globeRef.current = null;
+      if (resizeObserver) resizeObserver.disconnect();
       window.removeEventListener("resize", onResize);
     };
   }, [cancelPendingFrame, config, requestSingleFrame, rs]);
@@ -239,7 +248,8 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
     >
       <canvas
         className={twMerge(
-          "size-[30rem] opacity-0 transition-opacity duration-500 [contain:layout_paint_size]"
+          "size-[30rem] opacity-0 transition-opacity duration-500 [contain:layout_paint_size]",
+          canvasClassName
         )}
         ref={canvasRef}
         onPointerDown={(e) => {

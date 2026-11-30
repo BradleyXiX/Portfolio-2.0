@@ -55,7 +55,7 @@ const Hero = () => {
   const isMobile = useMediaQuery({ maxWidth: 853 });
   const { isVisible, prefersReducedMotion, shouldAnimate } = useSectionActivity(
     heroRef,
-    { rootMargin: "150px 0px" }
+    { rootMargin: "0px" }
   );
 
   // Request the lazy 3D scene immediately on normal root/#Home entry,

@@ -1,124 +1,196 @@
-import { useRef } from "react";
-import Card from "../components/Card";
+import { useLayoutEffect, useRef } from "react";
+import AboutWorkbench from "../components/AboutWorkbench";
 import { Globe } from "../components/globe";
 import CopyEmailButton from "../components/CopyEmailButton";
 import { Frameworks } from "../components/Frameworks";
+import { ABOUT_SECTION } from "../constants/aboutData";
+import "./about-fieldbook.css";
 
 const About = () => {
-  const grid2Container = useRef();
+  const sectionRef = useRef(null);
+
+  // When loaded directly at /#About, scroll synchronously after DOM mount so
+  // the user lands at #About with navbar clearance and #Home stays offscreen.
+  useLayoutEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.location.hash === `#${ABOUT_SECTION.id}` &&
+      sectionRef.current
+    ) {
+      sectionRef.current.scrollIntoView({ behavior: "instant", block: "start" });
+    }
+  }, []);
+
+  const { intro, identity, collaboration, workbench, stack, contactStrip } =
+    ABOUT_SECTION;
+
   return (
-    <section className="c-space section-spacing" id="About">
-      <h2 className="text-heading">About Me</h2>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-6 md:auto-rows-[18rem] mt-12">
-        {/* Grid 1 */}
-        <div className="flex items-end grid-default-color grid-1">
-          <picture>
-            <source srcSet="/assets/optimized/coding-pov.webp" type="image/webp" />
-            <img
-              src="/assets/coding-pov.png"
-              alt=""
-              aria-hidden="true"
-              width={1328}
-              height={813}
-              loading="lazy"
-              decoding="async"
-              className="absolute scale-[1.75] -right-[5rem] -top-[1rem] md:scale-[3] md:left-50 md:inset-y-10 lg:scale-[2.5]"
-            />
-          </picture>
-          <div className="z-10">
-            <p className="headtext">Hi, I'm Bradley</p>
-            <p className="subtext">
-              Over the last 1 & 1/2 years, I developed my frontend and backend dev
-              skills to deliver dynamic and software and web applications.
-            </p>
+    <section
+      ref={sectionRef}
+      id={ABOUT_SECTION.id}
+      className="c-space about-fieldbook"
+      aria-labelledby="about-heading"
+    >
+      {/* Intro Row */}
+      <header className="about-intro">
+        <div className="about-intro-lead">
+          <div className="about-eyebrow-row">
+            <p className="about-eyebrow">{intro.eyebrow}</p>
+            <span className="about-eyebrow-rule" aria-hidden="true" />
           </div>
-          <div className="absolute inset-x-0 pointer-evets-none -bottom-4 h-1/2 sm:h-1/3 bg-gradient-to-t from-indigo" />
+          <h2 id="about-heading" className="about-heading">
+            {intro.heading}
+          </h2>
         </div>
-        {/* Grid 2 */}
-        <div className="grid-default-color grid-2">
-          <div
-            ref={grid2Container}
-            className="flex items-center justify-center w-full h-full"
+        <p className="about-intro-summary">{intro.summary}</p>
+      </header>
+
+      {/* Main 12-Column Editorial Grid */}
+      <div className="about-grid">
+        {/* Row 1 Left: Bio + Credentials + Contained Illustration */}
+        <article className="about-panel about-span-7">
+          <div className="about-bio-layout">
+            <div className="about-bio-content">
+              <h3 className="about-name">{identity.name}</h3>
+              <p className="about-bio-text">{identity.bio}</p>
+
+              <div className="about-credentials">
+                <p className="about-credential-line">{identity.education}</p>
+                <p className="about-credential-line">
+                  <span>{identity.credential.title}</span>
+                  <a
+                    href={identity.credential.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="about-inline-link"
+                  >
+                    {identity.credential.linkLabel}{" "}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </p>
+              </div>
+
+              <div>
+                <a
+                  href={identity.evidenceLink.href}
+                  className="about-text-link"
+                >
+                  {identity.evidenceLink.label}{" "}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+
+            <figure className="about-bio-inset" aria-hidden="true">
+              <picture>
+                <source
+                  srcSet={identity.illustration.webp}
+                  type="image/webp"
+                />
+                <img
+                  src={identity.illustration.fallback}
+                  alt=""
+                  width={identity.illustration.width}
+                  height={identity.illustration.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </figure>
+          </div>
+        </article>
+
+        {/* Row 1 Right: Collaboration & Contained Live Globe */}
+        <article className="about-panel about-panel-secondary about-span-5 about-collab-panel">
+          <div>
+            <p className="about-panel-kicker">{collaboration.label}</p>
+            <p className="about-panel-copy">{collaboration.copy}</p>
+          </div>
+
+          <figure
+            className="about-globe-stage"
+            aria-label="Decorative interactive globe illustrating remote collaboration"
           >
-            <p className="flex items-end text-5xl text-gray-500">
-              CODE IS CRAFT
-            </p>
-            <Card
-              style={{ rotate: "75deg", top: "30%", left: "20%" }}
-              text="GRASP"
-              containerRef={grid2Container}
+            <Globe
+              className="about-globe-frame"
+              canvasClassName="size-full"
             />
-            <Card
-              style={{ rotate: "-30deg", top: "60%", left: "45%" }}
-              text="SOLID"
-              containerRef={grid2Container}
-            />
-            <Card
-              style={{ rotate: "90deg", bottom: "30%", left: "70%" }}
-              text="Design Patterns"
-              containerRef={grid2Container}
-            />
-            <Card
-              style={{ rotate: "-45deg", top: "55%", left: "0%" }}
-              text="Design Principles"
-              containerRef={grid2Container}
-            />
-            <Card
-              style={{ rotate: "20deg", top: "10%", left: "38%" }}
-              text="SRP"
-              containerRef={grid2Container}
-            />
-            <Card
-              style={{ rotate: "30deg", top: "70%", left: "70%" }}
-              image="assets/logos/csharp-pink.png"
-              containerRef={grid2Container}
-            />
-            <Card
-              style={{ rotate: "-45deg", top: "70%", left: "25%" }}
-              image="assets/logos/dotnet-pink.png"
-              containerRef={grid2Container}
-            />
-            <Card
-              style={{ rotate: "-45deg", top: "5%", left: "10%" }}
-              image="assets/logos/blazor-pink.png"
-              containerRef={grid2Container}
-            />
-          </div>
-        </div>
-        {/* Grid 3 */}
-        <div className="grid-black-color grid-3">
-          <div className="z-10 w-[50%]">
-            <p className="headtext">Time Zone</p>
-            <p className="subtext">
-              I'm based in Kenya, and open to remote work worldwide
-            </p>
-          </div>
-          <figure className="absolute left-[30%] top-[10%]">
-            <Globe />
           </figure>
-        </div>
-        {/* Grid 4 */}
-        <div className="grid-special-color grid-4">
-          <div className="flex flex-col items-center justify-center gap-4 size-full">
-            <p className="text-center headtext">
-              Do you want to start a project together?
-            </p>
-            <CopyEmailButton />
+
+          <p className="about-collab-footnote">{collaboration.footnote}</p>
+        </article>
+
+        {/* Row 2 Left: Interactive Workbench (Preserved Card Drag + Accessible Controls + Static List) */}
+        <AboutWorkbench workbench={workbench} />
+
+        {/* Row 2 Right: Grouped Stack Text + Contained Live Frameworks Orbit */}
+        <article className="about-panel about-panel-secondary about-span-5">
+          <h3 className="about-section-title">{stack.heading}</h3>
+
+          <div className="about-stack-body">
+            <div className="about-stack-groups">
+              {stack.groups.map((group) => (
+                <div key={group.id} className="about-stack-group">
+                  <h4 className="about-stack-label">{group.label}</h4>
+                  <p className="about-stack-items">
+                    {group.items.join(" · ")}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="about-orbit-stage">
+              <Frameworks
+                skills={stack.orbitSkills}
+                compact
+                decorative
+                className="relative flex size-full items-center justify-center"
+              />
+            </div>
           </div>
+        </article>
+      </div>
+
+      {/* Final Row: Ruled Contact Strip */}
+      <div className="about-contact-strip">
+        <div className="about-contact-prompt">
+          <h3 className="about-contact-heading">{contactStrip.heading}</h3>
+          <p className="about-selectable-email">{contactStrip.email}</p>
         </div>
-        {/* Grid 5 */}
-        <div className="grid-default-color grid-5">
-          <div className="z-10 w-[50%]">
-            <p className="headText">Teck Stack</p>
-            <p className="subtext">
-              I specialize in a variety of languages, frameworks, and tools taht
-              allow me to build robust and scalable applications
-            </p>
-          </div>
-          <div className="absolute inset-y-0 md:inset-y-9 w-full h-full start-[50%] md:scale-125">
-            <Frameworks />
-          </div>
+
+        <div className="about-contact-actions">
+          <a
+            href={contactStrip.primaryAction.href}
+            className="about-primary-cta"
+          >
+            {contactStrip.primaryAction.label}{" "}
+            <span aria-hidden="true">↗</span>
+          </a>
+          <CopyEmailButton
+            email={contactStrip.copyEmail.payload}
+            idleLabel={contactStrip.copyEmail.idleLabel}
+            copiedLabel={contactStrip.copyEmail.copiedLabel}
+            errorMessage={contactStrip.copyEmail.errorMessage}
+            className="about-copy-btn"
+          />
         </div>
+
+        <nav
+          className="about-social-links"
+          aria-label="Professional profiles"
+        >
+          {contactStrip.links.map((social) => (
+            <a
+              key={social.id}
+              href={social.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="about-social-link"
+            >
+              {social.name} <span aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </nav>
       </div>
     </section>
   );

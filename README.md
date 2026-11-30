@@ -3,7 +3,7 @@
 Personal engineering portfolio built with React, Vite, and Tailwind CSS, showcasing full-stack web applications across workflow automation, document retrieval, ticketing, sports analytics, and project scoping.
 
 - **Live Portfolio**: [bradleychiwo.netlify.app](https://bradleychiwo.netlify.app/) *(published site; branch redesign changes go live after merge/deploy)*
-- **Contact**: [Bradjohn70@gmail.com](mailto:Bradjohn70@gmail.com) · [GitHub](https://github.com/BradleyXiX) · [LinkedIn](https://www.linkedin.com/in/bradley-john-chiwo/)
+- **Contact**: [BradJohn70@gmail.com](mailto:BradJohn70@gmail.com) · [GitHub](https://github.com/BradleyXiX) · [LinkedIn](https://www.linkedin.com/in/bradley-john-chiwo/)
 
 ![Revised Selected Work editorial gallery showing the unobscured Featured Engineering Projects heading, InsightScraper expanded, and four collapsed project rails on desktop](docs/assets/projects-gallery-preview.webp)
 
@@ -30,6 +30,7 @@ Each featured application is maintained in its own repository under its own lice
 - **Explicit interactive controls**: Each project keeps a persistent native `<button type="button">` trigger wired via `aria-expanded` and `aria-controls` to a persistent region shell. Inactive regions use `hidden` and React 19 boolean `inert`. Visible stack pills are capped at three items, with additional engineering details placed in a native `<details>` disclosure.
 - **Bounded CSS choreography & reduced motion**: Desktop track expansion transitions unitless `flex-grow` (`320ms cubic-bezier(0.16, 1, 0.3, 1)`) via CSS alone, paired with a `150ms` opacity fade on `.projects-expanded-inner` while keeping action links immediately interactive. Mobile uses immediate natural height changes with no height tween. `@media (prefers-reduced-motion: reduce)` disables gallery transitions and animations immediately. Other sections use **Motion for React** (`motion/react`) and Three.js / React Three Fiber.
 - **Media loading & fallback**: Project previews are standardized `1440×900` (`16:10`) WebP captures under `public/assets/projects/` with explicit `width`/`height` attributes, eager loading on the initial panel, lazy loading on collapsed panels, `object-fit: cover` framing, and an inline fallback state if an image fails to load.
+- **About engineering fieldbook**: [`src/sections/About.jsx`](src/sections/About.jsx) and [`src/sections/about-fieldbook.css`](src/sections/about-fieldbook.css) present grounded profile copy, education/certification details, a contained Cobe `Globe`, a Motion-draggable `Card` workbench with native `"Arrange notes"` keyboard/touch controls (`AboutWorkbench`), grouped stack copy alongside `Frameworks` orbits, and a ruled contact strip with an async, unmount-safe `CopyEmailButton`. See [docs/about/content-and-evidence.md](docs/about/content-and-evidence.md) and [docs/about/verification.md](docs/about/verification.md).
 
 ## Local Development
 
@@ -59,6 +60,8 @@ The contact section ([`src/sections/Contact.jsx`](src/sections/Contact.jsx)) use
 
 ## Documentation & Provenance
 
+- [docs/about/content-and-evidence.md](docs/about/content-and-evidence.md) — Grounded About credentials, capability-to-project evidence, normalized contacts, and asset boundaries.
+- [docs/about/verification.md](docs/about/verification.md) — Consolidated About verification matrix, real React unmount checks, and matched before/after lab performance.
 - [docs/projects/README.md](docs/projects/README.md) — Projects gallery architecture, data schema, and maintenance guide.
 - [docs/projects/content-and-media.md](docs/projects/content-and-media.md) — Verified project commits, live link audit, and preview image inventory.
 - [docs/projects/verification.md](docs/projects/verification.md) — Consolidated Task 06 browser matrix, reduced-motion checks, and lab performance measurements.
@@ -76,4 +79,4 @@ Key third-party attributions preserved in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_N
 
 ## Contact
 
-For software engineering opportunities or implementation work, reach out via [Bradjohn70@gmail.com](mailto:Bradjohn70@gmail.com), [LinkedIn](https://www.linkedin.com/in/bradley-john-chiwo/), or [GitHub](https://github.com/BradleyXiX).
+For software engineering opportunities or implementation work, reach out via [BradJohn70@gmail.com](mailto:BradJohn70@gmail.com), [LinkedIn](https://www.linkedin.com/in/bradley-john-chiwo/), or [GitHub](https://github.com/BradleyXiX).
