@@ -2,11 +2,12 @@
 
 import createGlobe from "cobe";
 import { useMotionValue, useSpring } from "motion/react";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { twMerge } from "tailwind-merge";
 import { useSectionActivity } from "../utils/useSectionActivity";
 
 const MOVEMENT_DAMPING = 1400;
+const REDUCED_DRAG_DAMPING = 220;
 
 const GLOBE_CONFIG = {
   width: 800,
@@ -42,6 +43,7 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
   const globeRef = useRef(null);
   const phiRef = useRef(0);
   const widthRef = useRef(0);
+  const pendingFrameRef = useRef(null);
   const pointerInteracting = useRef(null);
   const pointerInteractionMovement = useRef(0);
 
@@ -49,7 +51,11 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
     containerRef,
     { rootMargin: "100px 0px" }
   );
+  const isVisibleRef = useRef(isVisible);
+  const prefersReducedMotionRef = useRef(prefersReducedMotion);
   const shouldAnimateRef = useRef(shouldAnimate);
+  isVisibleRef.current = isVisible;
+  prefersReducedMotionRef.current = prefersReducedMotion;
   shouldAnimateRef.current = shouldAnimate;
 
   const r = useMotionValue(0);
@@ -58,6 +64,36 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
     damping: 30,
     stiffness: 100,
   });
+
+  const cancelPendingFrame = useCallback(() => {
+    if (pendingFrameRef.current != null) {
+      window.cancelAnimationFrame(pendingFrameRef.current);
+      pendingFrameRef.current = null;
+    }
+  }, []);
+
+  /**
+   * Coalesced one-shot render using phenomenon's supported render() method
+   * when the continuous loop is paused (shouldRender === false). Never draws
+   * while offscreen or hidden.
+   */
+  const requestSingleFrame = useCallback(() => {
+    if (!globeRef.current || !isVisibleRef.current || shouldAnimateRef.current) {
+      return;
+    }
+    if (pendingFrameRef.current != null) return;
+    pendingFrameRef.current = window.requestAnimationFrame(() => {
+      pendingFrameRef.current = null;
+      if (
+        globeRef.current &&
+        isVisibleRef.current &&
+        !shouldAnimateRef.current &&
+        typeof globeRef.current.render === "function"
+      ) {
+        globeRef.current.render();
+      }
+    });
+  }, []);
 
   const updatePointerInteraction = (value) => {
     pointerInteracting.current = value;
@@ -70,7 +106,16 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
     if (pointerInteracting.current !== null) {
       const delta = clientX - pointerInteracting.current;
       pointerInteractionMovement.current = delta;
-      r.set(r.get() + delta / MOVEMENT_DAMPING);
+      if (prefersReducedMotionRef.current) {
+        // Direct manipulation in reduced motion: immediate angle update + one-shot redraw, no spring tail
+        pointerInteracting.current = clientX;
+        const next = r.get() + delta / REDUCED_DRAG_DAMPING;
+        r.jump(next);
+        rs.jump(next);
+        requestSingleFrame();
+      } else {
+        r.set(r.get() + delta / MOVEMENT_DAMPING);
+      }
     }
   };
 
@@ -80,6 +125,9 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
     const onResize = () => {
       if (canvasRef.current) {
         widthRef.current = canvasRef.current.offsetWidth;
+        if (isVisibleRef.current && !shouldAnimateRef.current) {
+          requestSingleFrame();
+        }
       }
     };
 
@@ -114,35 +162,42 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
 
     return () => {
       clearTimeout(fadeTimer);
+      cancelPendingFrame();
       globe.destroy();
       globeRef.current = null;
       window.removeEventListener("resize", onResize);
     };
-  }, [rs, config]);
+  }, [cancelPendingFrame, config, requestSingleFrame, rs]);
 
-  // Pause/resume cobe's underlying phenomenon RAF + WebGL loop without recreating the instance
+  // Pause/resume cobe's underlying phenomenon RAF + WebGL loop and schedule
+  // bounded one-shot redraws when visible under reduced motion (including
+  // after cobe's async base64 map texture upload).
   useEffect(() => {
     const globe = globeRef.current;
     if (!globe || typeof globe.toggle !== "function") return undefined;
 
     if (shouldAnimate) {
+      cancelPendingFrame();
       globe.toggle(true);
       return undefined;
     }
 
+    globe.toggle(false);
+
     if (isVisible && prefersReducedMotion) {
-      // Allow a brief initial paint for the map texture, then freeze the loop
-      const freezeTimer = setTimeout(() => {
-        if (globeRef.current && !shouldAnimateRef.current) {
-          globeRef.current.toggle(false);
-        }
-      }, 150);
-      return () => clearTimeout(freezeTimer);
+      requestSingleFrame();
+      const t1 = setTimeout(requestSingleFrame, 80);
+      const t2 = setTimeout(requestSingleFrame, 240);
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+        cancelPendingFrame();
+      };
     }
 
-    globe.toggle(false);
+    cancelPendingFrame();
     return undefined;
-  }, [isVisible, prefersReducedMotion, shouldAnimate]);
+  }, [cancelPendingFrame, isVisible, prefersReducedMotion, requestSingleFrame, shouldAnimate]);
 
   return (
     <div
