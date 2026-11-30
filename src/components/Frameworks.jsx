@@ -36,7 +36,8 @@ export function Frameworks({
     if (!el || !compact) return undefined;
 
     const updateWidth = () => {
-      setMeasuredWidth(el.clientWidth);
+      const next = Math.round(el.clientWidth);
+      setMeasuredWidth((prev) => (prev === next ? prev : next));
     };
     updateWidth();
 

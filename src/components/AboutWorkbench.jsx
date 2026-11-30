@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { animate, useMotionValue, useReducedMotion } from "motion/react";
+import { useMotionValue } from "motion/react";
 import Card from "./Card";
 
 const NUDGE_STEP_PX = 24;
@@ -38,7 +38,6 @@ function WorkbenchNote({
   const noteRef = useRef(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const prefersReducedMotion = useReducedMotion();
   const [constraints, setConstraints] = useState({
     left: 0,
     right: 0,
@@ -79,27 +78,17 @@ function WorkbenchNote({
       const targetY = clamp(y.get() + dy, bounds.minY, bounds.maxY);
       const moved =
         Math.abs(targetX - x.get()) > 0.5 || Math.abs(targetY - y.get()) > 0.5;
-      if (prefersReducedMotion) {
-        x.jump(targetX);
-        y.jump(targetY);
-      } else {
-        animate(x, targetX, { duration: 0.16, ease: "easeOut" });
-        animate(y, targetY, { duration: 0.16, ease: "easeOut" });
-      }
+      x.jump(targetX);
+      y.jump(targetY);
       return { moved, x: Math.round(targetX), y: Math.round(targetY) };
     },
-    [containerRef, prefersReducedMotion, x, y]
+    [containerRef, x, y]
   );
 
   const reset = useCallback(() => {
-    if (prefersReducedMotion) {
-      x.jump(0);
-      y.jump(0);
-    } else {
-      animate(x, 0, { duration: 0.2, ease: "easeOut" });
-      animate(y, 0, { duration: 0.2, ease: "easeOut" });
-    }
-  }, [prefersReducedMotion, x, y]);
+    x.jump(0);
+    y.jump(0);
+  }, [x, y]);
 
   useEffect(() => {
     syncBoundsAndClamp();

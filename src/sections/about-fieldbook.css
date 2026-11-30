@@ -16,9 +16,9 @@
 
   position: relative;
   width: 100%;
-  margin-top: 14.5rem;
+  margin-top: 5rem;
   padding-bottom: 2rem;
-  scroll-margin-top: 4.5rem;
+  scroll-margin-top: 4rem;
   color: var(--about-ink);
 }
 
@@ -671,6 +671,11 @@
 
 /* >= 768px */
 @media (min-width: 768px) {
+  .about-fieldbook {
+    margin-top: 7.5rem;
+    scroll-margin-top: 4.5rem;
+  }
+
   .about-bio-layout {
     grid-template-columns: minmax(0, 1.35fr) minmax(11rem, 0.85fr);
     align-items: center;
