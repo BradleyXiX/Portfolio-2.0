@@ -17,6 +17,11 @@
         font-family: "Funnel Display", "Funnel Display Fallback", system-ui, -apple-system, sans-serif;
         scroll-behavior: smooth;
       }
+      @media (prefers-reduced-motion: reduce) {
+        html, body {
+          scroll-behavior: auto;
+        }
+      }
       .ssr-shell {
         max-width: 80rem;
         margin: 0 auto;
@@ -104,75 +109,7 @@
     </style>
   </head>
   <body>
-    <div id="root">
-      <div class="ssr-shell" data-static-shell="true">
-        <header class="ssr-nav">
-          <a href="#Home" class="ssr-brand">Bradley</a>
-          <nav class="ssr-links" aria-label="Primary navigation">
-            <a href="#Home">Home</a>
-            <a href="#About">About</a>
-            <a href="#Projects">Projects</a>
-            <a href="#Contact">Contact</a>
-          </nav>
-        </header>
-
-        <main>
-          <section id="Home" class="ssr-hero">
-            <h1>Hi, I'm Bradley</h1>
-            <p class="ssr-lead">A Developer<br />Dedicated to Crafting</p>
-            <p class="ssr-word">Secure</p>
-            <p class="ssr-lead">Web Solutions</p>
-          </section>
-
-          <section id="About" class="ssr-section">
-            <h2>Practical software. Thoughtful engineering.</h2>
-            <p class="ssr-muted">
-              Based in Nairobi. Building web applications, document-based AI tools,
-              and useful data workflows. B.Sc. Software Engineering · USIU-Africa ·
-              expected 2027. AWS Certified Cloud Practitioner.
-            </p>
-          </section>
-
-          <section id="Projects" class="ssr-section">
-            <h2>Featured Engineering Projects</h2>
-            <ul class="ssr-list">
-              <li>
-                <a href="https://insight-scraper.vercel.app/" target="_blank" rel="noopener noreferrer">InsightScraper (SaaS Foundry)</a>
-                — B2B Lead Discovery &amp; Signal Extraction
-              </li>
-              <li>
-                <a href="https://supportgenius-ai.onrender.com/" target="_blank" rel="noopener noreferrer">SupportGenius AI</a>
-                — Document Q&amp;A &amp; Support Console
-              </li>
-              <li>
-                <a href="https://dataturf.netlify.app/" target="_blank" rel="noopener noreferrer">DataTurf</a>
-                — Automated Football Match Analytics Pipeline
-              </li>
-              <li>
-                <a href="https://showtime-gamma.vercel.app/" target="_blank" rel="noopener noreferrer">Showtime</a>
-                — Cinema Ticket &amp; Showtime Booking Platform
-              </li>
-              <li>
-                <a href="https://cleargig-one.vercel.app/" target="_blank" rel="noopener noreferrer">ClearGig</a>
-                — Freelance Project Estimation &amp; Client Workspace
-              </li>
-            </ul>
-          </section>
-
-          <section id="Contact" class="ssr-section">
-            <h2>Contact</h2>
-            <p class="ssr-muted">
-              Open to remote project conversations and software engineering roles.
-            </p>
-            <div class="ssr-contact">
-              <a href="mailto:BradJohn70@gmail.com">BradJohn70@gmail.com</a>
-              <a href="https://github.com/BradleyXiX" target="_blank" rel="noopener noreferrer">GitHub</a>
-              <a href="https://www.linkedin.com/in/bradley-john-chiwo/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            </div>
-          </section>
-        </main>
-      </div>
-    </div>
+    <div id="root"><!-- STATIC_FALLBACK_SHELL --></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

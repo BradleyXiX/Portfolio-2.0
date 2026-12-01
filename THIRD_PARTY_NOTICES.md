@@ -106,8 +106,8 @@ The following components were adapted from Aceternity UI component patterns. The
 
 ### Funnel Display
 - **Delivery**: Self-hosted Latin variable WOFF2 (`src/assets/fonts/funnel-display-latin.woff2`, weights `300..800`), sourced from the official Google Fonts v3 release (`https://fonts.gstatic.com/s/funneldisplay/v3/B50WF7FGv37QNVWgE0ga--4Pbb6dDYs.woff2`).
-- **License**: [SIL Open Font License, Version 1.1 (OFL)](http://scripts.sil.org/OFL)
-- **Copyright**: Copyright (c) 2024 The Funnel Display Project Authors. Distributed under the OFL; may be freely used, bundled, and redistributed according to OFL terms.
+- **License**: [SIL Open Font License, Version 1.1 (OFL)](src/assets/fonts/OFL.txt) — full upstream license text bundled adjacent to the font at `src/assets/fonts/OFL.txt` (from `https://github.com/google/fonts/blob/main/ofl/funneldisplay/OFL.txt`).
+- **Copyright**: Copyright 2024 The Funnel Project Authors (https://github.com/Dicotype/Funnel). Distributed under the SIL Open Font License, Version 1.1; may be freely used, bundled, and redistributed according to OFL terms.
 
 ---
 
