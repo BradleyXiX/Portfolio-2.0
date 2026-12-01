@@ -1,76 +1,42 @@
-const ParallaxBackground = () => {
+const ParallaxBackground = ({ shouldLoadMedia = true }) => {
+  if (!shouldLoadMedia) {
+    return (
+      <section
+        className="absolute inset-0 z-0 bg-black/40 pointer-events-none"
+        aria-hidden="true"
+      />
+    );
+  }
+
   return (
-    <section className="absolute inset-0 bg-black/40">
-      <div className="relative h-screen overflow-y-hidden">
-        {/* Background Sky (original JPEG kept; lossless WebP was larger) */}
+    <section
+      className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden"
+      aria-hidden="true"
+    >
+      {/* Responsive composited hero backdrop (sky + mountains + planets); original layer sources preserved in public/assets/ */}
+      <picture className="block absolute inset-0 w-full h-full">
+        <source
+          media="(max-width: 853px)"
+          srcSet="/assets/optimized/hero-backdrop-mobile.webp"
+          type="image/webp"
+        />
+        <source
+          srcSet="/assets/optimized/hero-backdrop-desktop.webp"
+          type="image/webp"
+        />
         <img
           src="/assets/sky.jpg"
           alt=""
           aria-hidden="true"
-          width={1820}
-          height={1020}
+          width={1440}
+          height={807}
           loading="eager"
           decoding="async"
           fetchPriority="high"
-          className="absolute inset-0 w-full h-screen object-cover object-bottom -z-50 pointer-events-none select-none"
+          className="w-full h-screen object-cover object-bottom"
         />
-        {/* Mountain Layer 3 */}
-        <picture className="absolute inset-0 -z-40 pointer-events-none select-none">
-          <source srcSet="/assets/optimized/mountain-3.webp" type="image/webp" />
-          <img
-            src="/assets/mountain-3.png"
-            alt=""
-            aria-hidden="true"
-            width={1820}
-            height={1020}
-            loading="eager"
-            decoding="async"
-            className="w-full h-full object-cover object-bottom"
-          />
-        </picture>
-        {/* Planets */}
-        <picture className="absolute inset-0 -z-30 pointer-events-none select-none">
-          <source srcSet="/assets/optimized/planets.webp" type="image/webp" />
-          <img
-            src="/assets/planets.png"
-            alt=""
-            aria-hidden="true"
-            width={1820}
-            height={1020}
-            loading="eager"
-            decoding="async"
-            className="w-full h-full object-cover object-bottom"
-          />
-        </picture>
-        {/* Mountain Layer 2 */}
-        <picture className="absolute inset-0 -z-20 pointer-events-none select-none">
-          <source srcSet="/assets/optimized/mountain-2.webp" type="image/webp" />
-          <img
-            src="/assets/mountain-2.png"
-            alt=""
-            aria-hidden="true"
-            width={1820}
-            height={1020}
-            loading="eager"
-            decoding="async"
-            className="w-full h-full object-cover object-bottom"
-          />
-        </picture>
-        {/* Mountain Layer 1 */}
-        <picture className="absolute inset-0 -z-10 pointer-events-none select-none">
-          <source srcSet="/assets/optimized/mountain-1.webp" type="image/webp" />
-          <img
-            src="/assets/mountain-1.png"
-            alt=""
-            aria-hidden="true"
-            width={1820}
-            height={1020}
-            loading="eager"
-            decoding="async"
-            className="w-full h-full object-cover object-bottom"
-          />
-        </picture>
-      </div>
+      </picture>
+      <div className="absolute inset-0 bg-black/40" />
     </section>
   );
 };

@@ -1,8 +1,15 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 import Alert from "../components/Alert";
 import { Particles } from "../components/Particles";
 const Contact = () => {
+  const sectionRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (window.location.hash === "#Contact" && sectionRef.current) {
+      sectionRef.current.scrollIntoView({ behavior: "instant", block: "start" });
+    }
+  }, []);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -51,7 +58,11 @@ const Contact = () => {
     }
   };
   return (
-    <section id="Contact" className="relative flex items-center c-space section-spacing">
+    <section
+      id="Contact"
+      ref={sectionRef}
+      className="relative flex items-center c-space section-spacing"
+    >
       <Particles
         className="absolute inset-0 -z-50"
         quantity={200}

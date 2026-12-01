@@ -11,14 +11,30 @@ import { useGLTF, useAnimations } from "@react-three/drei";
 import { useMotionValue, useSpring } from "motion/react";
 import { useFrame, useThree } from "@react-three/fiber";
 
-export function Astronaut({ paused = false, reducedMotion = false, ...props }) {
+export function Astronaut({
+  paused = false,
+  reducedMotion = false,
+  onModelVisibleFrame,
+  ...props
+}) {
   const group = useRef();
   const enteredRef = useRef(false);
-  const { invalidate } = useThree();
+  const readyNotifiedRef = useRef(false);
+  const readyRafRef = useRef(null);
+  const { gl, invalidate } = useThree();
   const { nodes, materials, animations } = useGLTF(
     "/models/tenhun_falling_spaceman_fanart.glb"
   );
   const { actions } = useAnimations(animations, group);
+
+  useEffect(() => {
+    return () => {
+      if (readyRafRef.current != null) {
+        window.cancelAnimationFrame(readyRafRef.current);
+        readyRafRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (animations.length === 0) return;
@@ -55,8 +71,29 @@ export function Astronaut({ paused = false, reducedMotion = false, ...props }) {
   }, [invalidate, reducedMotion, ySpring]);
 
   useFrame(() => {
-    if (!group.current || paused || reducedMotion) return;
-    group.current.position.y = ySpring.get();
+    if (!group.current) return;
+    if (!paused && !reducedMotion) {
+      group.current.position.y = ySpring.get();
+    }
+
+    // Confirm the loaded model is actually inside the visible presentation
+    // range (not at initial offscreen y=5) and notify only after the current
+    // R3F render pass commits to the canvas.
+    if (
+      !readyNotifiedRef.current &&
+      typeof onModelVisibleFrame === "function" &&
+      group.current.position.y <= 0.25
+    ) {
+      const ctx = gl?.getContext?.();
+      if (!ctx || ctx.isContextLost()) return;
+      readyNotifiedRef.current = true;
+      readyRafRef.current = window.requestAnimationFrame(() => {
+        readyRafRef.current = null;
+        const activeCtx = gl?.getContext?.();
+        if (!activeCtx || activeCtx.isContextLost()) return;
+        onModelVisibleFrame();
+      });
+    }
   });
 
   return (

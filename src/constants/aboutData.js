@@ -34,8 +34,8 @@ export const ABOUT_SECTION = {
     illustration: {
       webp: "/assets/optimized/coding-pov.webp",
       fallback: "/assets/coding-pov.png",
-      width: 1328,
-      height: 813,
+      width: 960,
+      height: 588,
     },
   },
   collaboration: {

@@ -151,6 +151,11 @@ export function Globe({ className, canvasClassName, config = GLOBE_CONFIG }) {
       canvas.getContext("webgl2") ||
       canvas.getContext("webgl") ||
       canvas.getContext("experimental-webgl");
+    if (!gl) {
+      window.removeEventListener("resize", onResize);
+      if (resizeObserver) resizeObserver.disconnect();
+      return undefined;
+    }
     const origTexImage2D = gl ? gl.texImage2D : null;
     let restoredTexHook = false;
 
