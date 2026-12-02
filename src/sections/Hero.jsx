@@ -4,6 +4,28 @@ import HeroText from "../components/HeroText";
 import ParallaxBackground from "../components/ParallaxBackground";
 import { useSectionActivity } from "../utils/useSectionActivity";
 
+const ASTRONAUT_MODEL_URL = "/models/tenhun_falling_spaceman_fanart.glb";
+
+function preloadAstronautModel() {
+  if (typeof document === "undefined" || !document.head) return;
+  const existing = document.head.querySelector('link[data-hero-model-preload="true"]');
+  if (existing) return;
+  const link = document.createElement("link");
+  link.rel = "preload";
+  link.as = "fetch";
+  link.href = ASTRONAUT_MODEL_URL;
+  link.crossOrigin = "anonymous";
+  link.dataset.heroModelPreload = "true";
+  document.head.appendChild(link);
+}
+
+function clearAstronautModelPreload() {
+  if (typeof document === "undefined" || !document.head) return;
+  document.head
+    .querySelector('link[data-hero-model-preload="true"]')
+    ?.remove();
+}
+
 function isDirectNonHeroHash() {
   if (typeof window === "undefined") return false;
   const hash = window.location.hash;
@@ -85,6 +107,8 @@ class HeroCanvasErrorBoundary extends Component {
 const Hero = () => {
   const heroRef = useRef(null);
   const generationRef = useRef(0);
+  const glbRetryCountRef = useRef(0);
+  const retryTimerRef = useRef(null);
   const isMobile = useMediaQuery({ maxWidth: 853 });
   const { isVisible, prefersReducedMotion, shouldAnimate } = useSectionActivity(
     heroRef,
@@ -101,6 +125,7 @@ const Hero = () => {
     () => !isDirectNonHeroHash()
   );
   const [HeroSceneComponent, setHeroSceneComponent] = useState(null);
+  const [sceneRetryKey, setSceneRetryKey] = useState(0);
   const [userRequested3D, setUserRequested3D] = useState(false);
   const [sceneStatus, setSceneStatus] = useState(() => {
     if (isDirectNonHeroHash()) return "idle";
@@ -110,6 +135,10 @@ const Hero = () => {
   useEffect(() => {
     return () => {
       generationRef.current += 1;
+      if (retryTimerRef.current != null) {
+        window.clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
     };
   }, []);
 
@@ -158,6 +187,7 @@ const Hero = () => {
     const raf1 = window.requestAnimationFrame(() => {
       raf2 = window.requestAnimationFrame(() => {
         if (generationRef.current !== activeGen) return;
+        preloadAstronautModel();
         import("../components/HeroScene")
           .then((mod) => {
             if (generationRef.current !== activeGen) return;
@@ -185,7 +215,26 @@ const Hero = () => {
     setSceneStatus((prev) => (prev === "loading" ? "ready" : prev));
   }, []);
 
-  const handleSceneError = useCallback(() => {
+  const handleSceneError = useCallback((reason) => {
+    if (reason === "glb-load-error" && glbRetryCountRef.current < 1) {
+      glbRetryCountRef.current += 1;
+      clearAstronautModelPreload();
+      const retryGen = generationRef.current;
+      if (retryTimerRef.current != null) {
+        window.clearTimeout(retryTimerRef.current);
+      }
+      retryTimerRef.current = window.setTimeout(() => {
+        retryTimerRef.current = null;
+        if (generationRef.current !== retryGen) return;
+        setSceneRetryKey((k) => k + 1);
+      }, 600);
+      return;
+    }
+
+    if (retryTimerRef.current != null) {
+      window.clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+    }
     generationRef.current += 1;
     setHeroSceneComponent(null);
     setSceneStatus("error");
@@ -217,6 +266,7 @@ const Hero = () => {
           >
             <HeroCanvasErrorBoundary onError={handleSceneError}>
               <HeroSceneComponent
+                key={sceneRetryKey}
                 isMobile={isMobile}
                 isVisible={isVisible}
                 prefersReducedMotion={prefersReducedMotion}

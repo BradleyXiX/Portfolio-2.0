@@ -1,8 +1,10 @@
 import { Component, Suspense, useCallback, useEffect, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Float } from "@react-three/drei";
+import { Float, useGLTF } from "@react-three/drei";
 import { easing } from "maath";
 import { Astronaut } from "./Astronaut";
+
+const HERO_MODEL_URL = "/models/tenhun_falling_spaceman_fanart.glb";
 
 class SceneCanvasErrorBoundary extends Component {
   constructor(props) {
@@ -15,6 +17,7 @@ class SceneCanvasErrorBoundary extends Component {
   }
 
   componentDidCatch() {
+    useGLTF.clear(HERO_MODEL_URL);
     if (typeof this.props.onError === "function") {
       this.props.onError("glb-load-error");
     }
