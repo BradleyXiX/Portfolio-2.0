@@ -19,6 +19,14 @@
 }
 
 @import "tailwindcss";
+
+.hero-live-stage, .hero-still-stage {
+  transition: opacity 220ms ease;
+}
+.hero-word-mobile { font-size: clamp(2.75rem, 13vw, 4.5rem); line-height: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-live-stage, .hero-still-stage { transition: none; }
+}
 @theme {
   --color-primary: #030412;
   --color-midnight: #06091f;

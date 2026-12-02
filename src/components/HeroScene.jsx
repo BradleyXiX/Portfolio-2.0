@@ -53,7 +53,7 @@ export default function HeroScene({
   }, []);
 
   const handleCreated = useCallback(
-    ({ gl }) => {
+    ({ gl, invalidate }) => {
       const domElement = gl?.domElement;
       if (!domElement) return;
       if (canvasElRef.current && contextLostHandlerRef.current) {
@@ -71,6 +71,7 @@ export default function HeroScene({
       canvasElRef.current = domElement;
       contextLostHandlerRef.current = handleContextLost;
       domElement.addEventListener("webglcontextlost", handleContextLost, false);
+      invalidate();
     },
     [onSceneError]
   );
@@ -98,7 +99,7 @@ export default function HeroScene({
           <Float enabled={shouldAnimate}>
             <Astronaut
               scale={isMobile && 0.23}
-              position={isMobile && [0, -1.5, 0]}
+              position={isMobile && [0, -1, 0]}
               paused={!shouldAnimate}
               reducedMotion={prefersReducedMotion}
               onModelVisibleFrame={onSceneReady}
@@ -135,8 +136,8 @@ function SceneLifecycleController({
     const prev = prevFrameloopRef.current;
     prevFrameloopRef.current = frameloop;
 
-    if (frameloop === "always" && prev !== "always") {
-      clock.elapsedTime = savedElapsedRef.current;
+    if (frameloop === "always") {
+      if (prev !== "always") clock.elapsedTime = savedElapsedRef.current;
       invalidate();
     } else if (frameloop === "demand" && isVisible && prefersReducedMotion) {
       invalidate();
