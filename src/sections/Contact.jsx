@@ -1,31 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
 import emailjs from "@emailjs/browser";
 import Alert from "../components/Alert";
 import { Particles } from "../components/Particles";
 const Contact = () => {
-  const sectionRef = useRef(null);
-  const [showSky, setShowSky] = useState(false);
-
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") {
-      setShowSky(true);
-      return undefined;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setShowSky(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: "200px 0px" });
-    observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, []);
-
-  useLayoutEffect(() => {
-    if (window.location.hash === "#Contact" && sectionRef.current) {
-      sectionRef.current.scrollIntoView({ behavior: "instant", block: "start" });
-    }
-  }, []);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -74,24 +51,9 @@ const Contact = () => {
     }
   };
   return (
-    <section
-      id="Contact"
-      ref={sectionRef}
-      className="relative isolate flex items-center c-space section-spacing overflow-hidden"
-    >
-      {showSky && <img
-        src="/assets/sky.jpg"
-        alt=""
-        aria-hidden="true"
-        loading="lazy"
-        decoding="async"
-        width={1820}
-        height={1020}
-        className="absolute inset-0 -z-20 h-full w-full object-cover"
-      />}
-      <div className="absolute inset-0 -z-10 bg-primary/60" aria-hidden="true" />
+    <section id="Contact" className="relative flex items-center c-space section-spacing">
       <Particles
-        className="absolute inset-0 -z-10 pointer-events-none"
+        className="absolute inset-0 -z-50"
         quantity={200}
         ease={80}
         color={"#ffffff"}
