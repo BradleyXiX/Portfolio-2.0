@@ -4,8 +4,6 @@ import HeroText from "../components/HeroText";
 import ParallaxBackground from "../components/ParallaxBackground";
 import { useSectionActivity } from "../utils/useSectionActivity";
 
-const ENHANCEMENT_TIMEOUT_MS = 20000;
-
 function isDirectNonHeroHash() {
   if (typeof window === "undefined") return false;
   const hash = window.location.hash;
@@ -179,22 +177,9 @@ const Hero = () => {
     };
   }, [HeroSceneComponent, sceneStatus, shouldMountScene, userRequested3D]);
 
-  // Bounded timeout while visible and loading: stop stalled enhancement and
-  // keep the clean artwork-only poster rather than revealing an empty canvas.
-  useEffect(() => {
-    if (sceneStatus !== "loading" || !isVisible) return undefined;
-    const activeGen = generationRef.current;
-    const timer = window.setTimeout(() => {
-      if (generationRef.current !== activeGen) return;
-      generationRef.current += 1;
-      setHeroSceneComponent(null);
-      setSceneStatus("error");
-    }, ENHANCEMENT_TIMEOUT_MS);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [isVisible, sceneStatus]);
+  // A slow successful download is not an enhancement failure. Keep the poster
+  // until readiness or an actual request/context error, rather than abandoning
+  // valid requests after an arbitrary wall-clock deadline.
 
   const handleSceneReady = useCallback(() => {
     setSceneStatus((prev) => (prev === "loading" ? "ready" : prev));
@@ -236,6 +221,7 @@ const Hero = () => {
                 isVisible={isVisible}
                 prefersReducedMotion={prefersReducedMotion}
                 shouldAnimate={shouldAnimate}
+                isSceneReady={isSceneReady}
                 onSceneReady={handleSceneReady}
                 onSceneError={handleSceneError}
               />

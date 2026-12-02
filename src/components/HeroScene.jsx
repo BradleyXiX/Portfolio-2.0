@@ -33,6 +33,7 @@ export default function HeroScene({
   isVisible,
   prefersReducedMotion,
   shouldAnimate,
+  isSceneReady = false,
   onSceneReady,
   onSceneError,
 }) {
@@ -82,11 +83,7 @@ export default function HeroScene({
       gl={{ alpha: true, antialias: true }}
       onCreated={handleCreated}
       frameloop={
-        shouldAnimate
-          ? "always"
-          : isVisible && prefersReducedMotion
-            ? "demand"
-            : "never"
+        !isVisible ? "never" : shouldAnimate && isSceneReady ? "always" : "demand"
       }
     >
       <SceneLifecycleController

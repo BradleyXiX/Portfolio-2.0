@@ -13,6 +13,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out-dir', required=True)
     parser.add_argument('--edge', action='store_true')
+    parser.add_argument('--long-load', action='store_true')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     out = Path(args.out_dir)
@@ -25,7 +26,7 @@ def main():
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True, channel='msedge' if args.edge else None, args=['--use-gl=angle', '--use-angle=d3d11'])
-            for width, height in ([(1440, 1000)] if args.edge else [(1440, 1000), (390, 844), (320, 800)]):
+            for width, height in ([(1440, 1000)] if args.edge or args.long_load else [(1440, 1000), (390, 844), (320, 800)]):
                 context = browser.new_context(viewport={'width': width, 'height': height})
                 page = context.new_page()
                 errors = []
@@ -39,6 +40,12 @@ def main():
                 assert page.locator('[data-hero-fallback]').evaluate('(e)=>+getComputedStyle(e).opacity') == 1
                 page.wait_for_function("!!document.querySelector('#Home canvas')")
                 assert held, 'GLB was not held'
+                if args.long_load:
+                    # A healthy model taking longer than the old 20s deadline
+                    # must still be allowed to complete without user input.
+                    page.wait_for_timeout(22000)
+                    assert page.locator('#Home').get_attribute('data-hero-scene-state') == 'loading'
+                    assert page.locator('[data-hero-fallback]').evaluate('(e)=>+getComputedStyle(e).opacity') == 1
                 assert page.locator('#Home h1').is_visible()
                 focus_target = page.locator('a[href="#Projects"]:visible, button:visible').first
                 focus_target.focus()
