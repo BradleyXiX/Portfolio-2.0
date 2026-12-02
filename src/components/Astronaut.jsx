@@ -30,6 +30,7 @@ export function Astronaut({
       if (readyRafRef.current != null) {
         window.cancelAnimationFrame(readyRafRef.current);
         readyRafRef.current = null;
+        readyNotifiedRef.current = false;
       }
     };
   }, []);
@@ -85,60 +86,70 @@ export function Astronaut({
               <primitive object={nodes.metarig_rootJoint} />
               <skinnedMesh
                 onAfterRender={handleModelDrawn}
+                frustumCulled={false}
                 name="Cube001_0"
                 geometry={nodes.Cube001_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube001_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Cube005_0"
                 geometry={nodes.Cube005_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube005_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Cube002_0"
                 geometry={nodes.Cube002_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube002_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Plane_0"
                 geometry={nodes.Plane_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Plane_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Cube008_0"
                 geometry={nodes.Cube008_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube008_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Cube004_0"
                 geometry={nodes.Cube004_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube004_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Cube003_0"
                 geometry={nodes.Cube003_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube003_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Cube_0"
                 geometry={nodes.Cube_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Cube009_0"
                 geometry={nodes.Cube009_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube009_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Cube011_0"
                 geometry={nodes.Cube011_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
@@ -165,5 +176,3 @@ export function Astronaut({
     </group>
   );
 }
-
-useGLTF.preload("/models/tenhun_falling_spaceman_fanart.glb");
