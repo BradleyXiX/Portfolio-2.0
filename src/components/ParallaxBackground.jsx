@@ -11,6 +11,7 @@ const ParallaxBackground = ({ shouldLoadMedia = true }) => {
   return (
     <section
       className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden"
+      style={{ width: "100vw", left: "calc(50% - 50vw)" }}
       aria-hidden="true"
     >
       {/* Responsive composited hero backdrop (sky + mountains + planets); original layer sources preserved in public/assets/ */}

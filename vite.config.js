@@ -45,10 +45,22 @@ function renderStaticFallbackShell() {
 
         <main>
           <section id="Home" class="ssr-hero">
+            <picture class="ssr-backdrop" aria-hidden="true">
+              <source media="(max-width: 853px)" srcset="/assets/optimized/hero-backdrop-mobile.webp" />
+              <img src="/assets/optimized/hero-backdrop-desktop.webp" alt="" width="1440" height="807" fetchpriority="high" />
+            </picture>
+            <picture class="ssr-astronaut" aria-hidden="true">
+              <source media="(max-width: 853px)" srcset="/assets/optimized/hero-astronaut-still-mobile.webp" />
+              <img src="/assets/optimized/hero-astronaut-still.webp" alt="" width="1440" height="1000" fetchpriority="high" />
+            </picture>
+            <div class="ssr-copy">
             <h1>Hi, I&#39;m Bradley</h1>
-            <p class="ssr-lead">A Developer<br />Dedicated to Crafting</p>
+            <p class="ssr-lead ssr-desktop">A Developer<br />Dedicated to Crafting</p>
+            <p class="ssr-lead ssr-mobile">I Build</p>
             <p class="ssr-word">Secure</p>
-            <p class="ssr-lead">Web Solutions</p>
+            <p class="ssr-ending ssr-desktop">Web Solutions</p>
+            <p class="ssr-ending ssr-mobile">Software Applications</p>
+            </div>
           </section>
 
           <section id="${escapeHtml(ABOUT_SECTION.id)}" class="ssr-section">

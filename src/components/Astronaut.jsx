@@ -8,8 +8,7 @@ Title: Tenhun Falling spaceman (FanArt)
 
 import React, { useEffect, useRef } from "react";
 import { useGLTF, useAnimations } from "@react-three/drei";
-import { useMotionValue, useSpring } from "motion/react";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useThree } from "@react-three/fiber";
 
 export function Astronaut({
   paused = false,
@@ -18,7 +17,6 @@ export function Astronaut({
   ...props
 }) {
   const group = useRef();
-  const enteredRef = useRef(false);
   const readyNotifiedRef = useRef(false);
   const readyRafRef = useRef(null);
   const { gl, invalidate } = useThree();
@@ -45,44 +43,19 @@ export function Astronaut({
       primaryAction.play();
     }
     primaryAction.paused = paused || reducedMotion;
-    if (reducedMotion) {
-      invalidate();
-    }
+    // Wake demand rendering when the asynchronously loaded model mounts too.
+    // Startup must not depend on a pointer event invalidating the canvas.
+    invalidate();
   }, [actions, animations, invalidate, paused, reducedMotion]);
 
-  const yPosition = useMotionValue(reducedMotion ? -1 : 5);
-  const ySpring = useSpring(yPosition, { damping: 30 });
-
-  useEffect(() => {
-    if (reducedMotion) {
-      ySpring.jump(-1);
-      if (group.current) {
-        group.current.position.y = -1;
-      }
-      enteredRef.current = true;
-      invalidate();
-      return;
-    }
-
-    if (!enteredRef.current) {
-      enteredRef.current = true;
-      ySpring.set(-1);
-    }
-  }, [invalidate, reducedMotion, ySpring]);
-
-  useFrame(() => {
-    if (!group.current) return;
-    if (!paused && !reducedMotion) {
-      group.current.position.y = ySpring.get();
-    }
-
-    // Confirm the loaded model is actually inside the visible presentation
-    // range (not at initial offscreen y=5) and notify only after the current
-    // R3F render pass commits to the canvas.
+  // A mesh draw, rather than a pre-render frame callback, confirms real pixels.
+  // Start in the settled pose: the old spring entrance moved the model out of
+  // view immediately after announcing readiness.
+  const handleModelDrawn = () => {
     if (
       !readyNotifiedRef.current &&
       typeof onModelVisibleFrame === "function" &&
-      group.current.position.y <= 0.25
+      group.current
     ) {
       const ctx = gl?.getContext?.();
       if (!ctx || ctx.isContextLost()) return;
@@ -94,7 +67,7 @@ export function Astronaut({
         onModelVisibleFrame();
       });
     }
-  });
+  };
 
   return (
     <group
@@ -111,6 +84,7 @@ export function Astronaut({
             <group name="metarig">
               <primitive object={nodes.metarig_rootJoint} />
               <skinnedMesh
+                onAfterRender={handleModelDrawn}
                 name="Cube001_0"
                 geometry={nodes.Cube001_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}

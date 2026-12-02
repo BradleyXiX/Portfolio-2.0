@@ -4,8 +4,6 @@ import HeroText from "../components/HeroText";
 import ParallaxBackground from "../components/ParallaxBackground";
 import { useSectionActivity } from "../utils/useSectionActivity";
 
-const ENHANCEMENT_TIMEOUT_MS = 20000;
-
 function isDirectNonHeroHash() {
   if (typeof window === "undefined") return false;
   const hash = window.location.hash;
@@ -34,7 +32,8 @@ function shouldWithholdAuto3D() {
   const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   if (!conn) return false;
   if (conn.saveData === true) return true;
-  if (conn.effectiveType === "slow-2g" || conn.effectiveType === "2g") return true;
+  // Connection estimates can start at 2g on a fresh visit. They must not
+  // permanently hold the scene until a visitor presses Load 3D.
   return false;
 }
 
@@ -178,22 +177,9 @@ const Hero = () => {
     };
   }, [HeroSceneComponent, sceneStatus, shouldMountScene, userRequested3D]);
 
-  // Bounded timeout while visible and loading: stop stalled enhancement and
-  // keep the clean artwork-only poster rather than revealing an empty canvas.
-  useEffect(() => {
-    if (sceneStatus !== "loading" || !isVisible) return undefined;
-    const activeGen = generationRef.current;
-    const timer = window.setTimeout(() => {
-      if (generationRef.current !== activeGen) return;
-      generationRef.current += 1;
-      setHeroSceneComponent(null);
-      setSceneStatus("error");
-    }, ENHANCEMENT_TIMEOUT_MS);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [isVisible, sceneStatus]);
+  // A slow successful download is not an enhancement failure. Keep the poster
+  // until readiness or an actual request/context error, rather than abandoning
+  // valid requests after an arbitrary wall-clock deadline.
 
   const handleSceneReady = useCallback(() => {
     setSceneStatus((prev) => (prev === "loading" ? "ready" : prev));
@@ -212,21 +198,21 @@ const Hero = () => {
       id="Home"
       ref={heroRef}
       data-hero-scene-state={sceneStatus}
-      className="flex items-start justify-center md:items-start md:justify-start min-h-screen overflow-hidden c-space"
+      className="relative flex items-start justify-center md:items-start md:justify-start min-h-screen c-space"
     >
       <HeroText />
       <ParallaxBackground shouldLoadMedia={shouldMountScene} />
       <figure
         className="absolute inset-0 z-0"
-        style={{ width: "100vw", height: "100vh" }}
+        style={{ width: "100vw", height: "100%", left: "calc(50% - 50vw)" }}
       >
         {shouldMountScene && HeroSceneComponent && sceneStatus !== "error" ? (
           <div
             data-hero-scene-stage="true"
             className={
               isSceneReady
-                ? "w-full h-full opacity-100"
-                : "w-full h-full opacity-0 pointer-events-none"
+                ? "hero-live-stage w-full h-full opacity-100"
+                : "hero-live-stage w-full h-full opacity-0 pointer-events-none"
             }
           >
             <HeroCanvasErrorBoundary onError={handleSceneError}>
@@ -235,6 +221,7 @@ const Hero = () => {
                 isVisible={isVisible}
                 prefersReducedMotion={prefersReducedMotion}
                 shouldAnimate={shouldAnimate}
+                isSceneReady={isSceneReady}
                 onSceneReady={handleSceneReady}
                 onSceneError={handleSceneError}
               />
@@ -242,9 +229,10 @@ const Hero = () => {
           </div>
         ) : null}
 
-        {shouldMountScene && !isSceneReady ? (
+        {shouldMountScene ? (
           <div
-            className="absolute inset-0 w-full h-full pointer-events-none"
+            className={`hero-still-stage absolute inset-0 w-full h-full pointer-events-none ${isSceneReady ? "opacity-0" : "opacity-100"}`}
+            aria-hidden="true"
             data-hero-fallback={
               sceneStatus === "error"
                 ? "error"
