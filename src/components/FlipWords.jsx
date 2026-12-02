@@ -38,7 +38,6 @@ export const FlipWords = ({
   return (
     <span ref={wrapperRef} className="inline-block">
       <AnimatePresence
-        initial={false}
         onExitComplete={() => {
           setIsAnimating(false);
         }}

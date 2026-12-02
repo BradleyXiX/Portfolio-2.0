@@ -8,68 +8,29 @@ Title: Tenhun Falling spaceman (FanArt)
 
 import React, { useEffect, useRef } from "react";
 import { useGLTF, useAnimations } from "@react-three/drei";
-import { useThree } from "@react-three/fiber";
+import { useMotionValue, useSpring } from "motion/react";
+import { useFrame } from "@react-three/fiber";
 
-export function Astronaut({
-  paused = false,
-  reducedMotion = false,
-  onModelVisibleFrame,
-  ...props
-}) {
+export function Astronaut(props) {
   const group = useRef();
-  const readyNotifiedRef = useRef(false);
-  const readyRafRef = useRef(null);
-  const { gl, invalidate } = useThree();
   const { nodes, materials, animations } = useGLTF(
     "/models/tenhun_falling_spaceman_fanart.glb"
   );
   const { actions } = useAnimations(animations, group);
-
   useEffect(() => {
-    return () => {
-      if (readyRafRef.current != null) {
-        window.cancelAnimationFrame(readyRafRef.current);
-        readyRafRef.current = null;
-        readyNotifiedRef.current = false;
-      }
-    };
-  }, []);
+    if (animations.length > 0) {
+      actions[animations[0].name]?.play();
+    }
+  }, [actions, animations]);
 
+  const yPosition = useMotionValue(5);
+  const ySpring = useSpring(yPosition, { damping: 30 });
   useEffect(() => {
-    if (animations.length === 0) return;
-    const primaryAction = actions[animations[0].name];
-    if (!primaryAction) return;
-
-    if (!primaryAction.isRunning()) {
-      primaryAction.play();
-    }
-    primaryAction.paused = paused || reducedMotion;
-    // Wake demand rendering when the asynchronously loaded model mounts too.
-    // Startup must not depend on a pointer event invalidating the canvas.
-    invalidate();
-  }, [actions, animations, invalidate, paused, reducedMotion]);
-
-  // A mesh draw, rather than a pre-render frame callback, confirms real pixels.
-  // Start in the settled pose: the old spring entrance moved the model out of
-  // view immediately after announcing readiness.
-  const handleModelDrawn = () => {
-    if (
-      !readyNotifiedRef.current &&
-      typeof onModelVisibleFrame === "function" &&
-      group.current
-    ) {
-      const ctx = gl?.getContext?.();
-      if (!ctx || ctx.isContextLost()) return;
-      readyNotifiedRef.current = true;
-      readyRafRef.current = window.requestAnimationFrame(() => {
-        readyRafRef.current = null;
-        const activeCtx = gl?.getContext?.();
-        if (!activeCtx || activeCtx.isContextLost()) return;
-        onModelVisibleFrame();
-      });
-    }
-  };
-
+    ySpring.set(-1);
+  }, [ySpring]);
+  useFrame(() => {
+    group.current.position.y = ySpring.get();
+  });
   return (
     <group
       ref={group}
@@ -85,71 +46,60 @@ export function Astronaut({
             <group name="metarig">
               <primitive object={nodes.metarig_rootJoint} />
               <skinnedMesh
-                onAfterRender={handleModelDrawn}
-                frustumCulled={false}
                 name="Cube001_0"
                 geometry={nodes.Cube001_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube001_0.skeleton}
               />
               <skinnedMesh
-                frustumCulled={false}
                 name="Cube005_0"
                 geometry={nodes.Cube005_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube005_0.skeleton}
               />
               <skinnedMesh
-                frustumCulled={false}
                 name="Cube002_0"
                 geometry={nodes.Cube002_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube002_0.skeleton}
               />
               <skinnedMesh
-                frustumCulled={false}
                 name="Plane_0"
                 geometry={nodes.Plane_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Plane_0.skeleton}
               />
               <skinnedMesh
-                frustumCulled={false}
                 name="Cube008_0"
                 geometry={nodes.Cube008_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube008_0.skeleton}
               />
               <skinnedMesh
-                frustumCulled={false}
                 name="Cube004_0"
                 geometry={nodes.Cube004_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube004_0.skeleton}
               />
               <skinnedMesh
-                frustumCulled={false}
                 name="Cube003_0"
                 geometry={nodes.Cube003_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube003_0.skeleton}
               />
               <skinnedMesh
-                frustumCulled={false}
                 name="Cube_0"
                 geometry={nodes.Cube_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube_0.skeleton}
               />
               <skinnedMesh
-                frustumCulled={false}
                 name="Cube009_0"
                 geometry={nodes.Cube009_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube009_0.skeleton}
               />
               <skinnedMesh
-                frustumCulled={false}
                 name="Cube011_0"
                 geometry={nodes.Cube011_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
@@ -176,3 +126,5 @@ export function Astronaut({
     </group>
   );
 }
+
+useGLTF.preload("/models/tenhun_falling_spaceman_fanart.glb");

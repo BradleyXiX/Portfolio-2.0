@@ -1,43 +1,66 @@
-const ParallaxBackground = ({ shouldLoadMedia = true }) => {
-  if (!shouldLoadMedia) {
-    return (
-      <section
-        className="absolute inset-0 z-0 bg-black/40 pointer-events-none"
-        aria-hidden="true"
-      />
-    );
-  }
+import { motion, useScroll, useSpring, useTransform } from "motion/react";
+
+const ParallaxBackground = () => {
+  const { scrollYProgress } = useScroll();
+  const x = useSpring(scrollYProgress, { damping: 50 });
+  const mountain3Y = useTransform(x, [0, 0.5], ["0%", "70%"]);
+  const planetsX = useTransform(x, [0, 0.5], ["0%", "-20%"]);
+  const mountain2Y = useTransform(x, [0, 0.5], ["0%", "30%"]);
+  const mountain1Y = useTransform(x, [0, 0.5], ["0%", "0%"]);
 
   return (
-    <section
-      className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden"
-      style={{ width: "100vw", left: "calc(50% - 50vw)" }}
-      aria-hidden="true"
-    >
-      {/* Responsive composited hero backdrop (sky + mountains + planets); original layer sources preserved in public/assets/ */}
-      <picture className="block absolute inset-0 w-full h-full">
-        <source
-          media="(max-width: 853px)"
-          srcSet="/assets/optimized/hero-backdrop-mobile.webp"
-          type="image/webp"
+    <section className="absolute inset-0 bg-black/40">
+      <div className="relative h-screen overflow-y-hidden">
+        {/* Background Sky */}
+        <div
+          className="absolute inset-0 w-full h-screen -z-50"
+          style={{
+            backgroundImage: "url(/assets/sky.jpg)",
+            backgroundPosition: "bottom",
+            backgroundSize: "cover",
+          }}
         />
-        <source
-          srcSet="/assets/optimized/hero-backdrop-desktop.webp"
-          type="image/webp"
+        {/* Mountain Layer 3 */}
+        <motion.div
+          className="absolute inset-0 -z-40"
+          style={{
+            backgroundImage: "url(/assets/mountain-3.png)",
+            backgroundPosition: "bottom",
+            backgroundSize: "cover",
+            y: mountain3Y,
+          }}
         />
-        <img
-          src="/assets/sky.jpg"
-          alt=""
-          aria-hidden="true"
-          width={1440}
-          height={807}
-          loading="eager"
-          decoding="async"
-          fetchPriority="high"
-          className="w-full h-screen object-cover object-bottom"
+        {/* Planets */}
+        <motion.div
+          className="absolute inset-0 -z-30"
+          style={{
+            backgroundImage: "url(/assets/planets.png)",
+            backgroundPosition: "bottom",
+            backgroundSize: "cover",
+            x: planetsX,
+          }}
         />
-      </picture>
-      <div className="absolute inset-0 bg-black/40" />
+        {/* Mountain Layer 2 */}
+        <motion.div
+          className="absolute inset-0 -z-20"
+          style={{
+            backgroundImage: "url(/assets/mountain-2.png)",
+            backgroundPosition: "bottom",
+            backgroundSize: "cover",
+            y: mountain2Y,
+          }}
+        />
+        {/* Mountaine Layer 1 */}
+        <motion.div
+          className="absolute inset-0 -z-10"
+          style={{
+            backgroundImage: "url(/assets/mountain-1.png)",
+            backgroundPosition: "bottom",
+            backgroundSize: "cover",
+            y: mountain1Y,
+          }}
+        />
+      </div>
     </section>
   );
 };

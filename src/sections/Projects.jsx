@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { myProjects } from "../constants";
 import { EditorialProjectPanel } from "../components/EditorialProjectPanel";
 import "./projects-gallery.css";
@@ -10,11 +10,10 @@ const Projects = () => {
     myProjects && myProjects.length > 0 ? myProjects[0].id : null
   );
 
-  // Honor direct /#Projects fragment loads synchronously after DOM mount so
-  // #Home stays offscreen and does not momentarily authorize offscreen artwork.
-  useLayoutEffect(() => {
+  // Honor direct /#Projects fragment loads after SPA mount using CSS scroll-margin-top
+  useEffect(() => {
     if (window.location.hash === "#Projects" && sectionRef.current) {
-      sectionRef.current.scrollIntoView({ behavior: "instant", block: "start" });
+      sectionRef.current.scrollIntoView({ behavior: "auto", block: "start" });
     }
   }, []);
 

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import AboutWorkbench from "../components/AboutWorkbench";
 import { Globe } from "../components/globe";
 import CopyEmailButton from "../components/CopyEmailButton";
@@ -8,33 +8,6 @@ import "./about-fieldbook.css";
 
 const About = () => {
   const sectionRef = useRef(null);
-  const [shouldLoadIllustration, setShouldLoadIllustration] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.location.hash === `#${ABOUT_SECTION.id}`
-  );
-
-  // Only load the About illustration once #About actually enters the viewport
-  // (avoids Chromium's large native lazy-loading margin fetching it on root / entry).
-  useEffect(() => {
-    if (shouldLoadIllustration) return undefined;
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setShouldLoadIllustration(true);
-      return undefined;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setShouldLoadIllustration(true);
-          observer.disconnect();
-        }
-      },
-      { root: null, rootMargin: "0px", threshold: 0 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [shouldLoadIllustration]);
 
   // When loaded directly at /#About, scroll synchronously after DOM mount so
   // the user lands at #About with navbar clearance and #Home stays offscreen.
@@ -109,22 +82,20 @@ const About = () => {
             </div>
 
             <figure className="about-bio-inset" aria-hidden="true">
-              {shouldLoadIllustration ? (
-                <picture>
-                  <source
-                    srcSet={identity.illustration.webp}
-                    type="image/webp"
-                  />
-                  <img
-                    src={identity.illustration.fallback}
-                    alt=""
-                    width={identity.illustration.width}
-                    height={identity.illustration.height}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </picture>
-              ) : null}
+              <picture>
+                <source
+                  srcSet={identity.illustration.webp}
+                  type="image/webp"
+                />
+                <img
+                  src={identity.illustration.fallback}
+                  alt=""
+                  width={identity.illustration.width}
+                  height={identity.illustration.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
             </figure>
           </div>
         </article>
