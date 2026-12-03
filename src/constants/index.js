@@ -10,7 +10,7 @@ export const myProjects = [
       "Provides an open read-only public sample (/demo) with masked contacts alongside an exportable lead review table.",
       "Scaffolds tenant isolation, credit tracking, and Stripe billing lifecycle components within a Next.js and FastAPI application structure."
     ],
-    href: "https://insight-scraper.vercel.app/",
+    href: "https://insight-scraper.vercel.app/demo",
     source: "https://github.com/BradleyXiX/Insight-Scraper",
     logo: "",
     image: "/assets/projects/insight-scraper.webp",
@@ -20,7 +20,7 @@ export const myProjects = [
     tags: [
       { id: 1, name: "Next JS", path: "/assets/logos/nextjs-icon.svg" },
       { id: 2, name: "FastAPI", path: "/assets/logos/fastapi-logo.svg" },
-      { id: 3, name: "PostgreSQL", path: "/assets/logos/postgresql-logo" },
+      { id: 3, name: "PostgreSQL", path: "/assets/logos/postgresql-logo.svg" },
       { id: 4, name: "Playwright", path: "/assets/logos/playwright-logo.svg" },
       { id: 5, name: "Clerk", path: "/assets/logos/clerk-logo.svg" },
       { id: 6, name: "Stripe", path: "/assets/logos/stripe.svg" }
@@ -61,7 +61,7 @@ export const myProjects = [
     subDescription: [
       "Features interactive seat selection grids, film scheduling exploration, and user booking history tracking.",
       "Includes an administrative management portal for screening schedules, hall seating configurations, and booking status.",
-      "Uses Mongoose session transactions (withTransaction) with read-before-write occupancy checks to prevent duplicate seat reservations.",
+      "Enforces race-free seat reservations using Optimistic Concurrency Control (expectedVersion checks returning 409 Conflict), verified under a 500-VU k6 surge test.",
       "Integrates Express REST controllers with React front-end state and Stripe Checkout session creation."
     ],
     href: "https://showtime-client-navy.vercel.app/",
@@ -102,7 +102,7 @@ export const myProjects = [
       { id: 2, name: "React", path: "/assets/logos/react.svg" },
       { id: 3, name: "TypeScript", path: "/assets/logos/typescript-programming-language-icon.svg" },
       { id: 4, name: "TailwindCSS", path: "/assets/logos/tailwindcss.svg" },
-      { id: 5, name: "PostgreSQL", path: "/assets/logos/postgresql-logo" },
+      { id: 5, name: "PostgreSQL", path: "/assets/logos/postgresql-logo.svg" },
       { id: 6, name: "Python", path: "/assets/logos/python-logo.svg" }
     ],
     evidenceRef: "https://data-turf.vercel.app/?demo=true (live capture at 1440x1000 cropped to 1440x900)",
@@ -132,7 +132,7 @@ export const myProjects = [
       { id: 4, name: "TailwindCSS", path: "/assets/logos/tailwindcss.svg" },
       { id: 5, name: "Express", path: "/assets/logos/express-js-icon.svg" },
       { id: 6, name: "Prisma ORM", path: "/assets/logos/prisma-logo.svg" },
-      { id: 7, name: "PostgreSQL", path: "/assets/logos/postgresql-logo" }
+      { id: 7, name: "PostgreSQL", path: "/assets/logos/postgresql-logo.svg" }
     ],
     evidenceRef: "ClearGig/docs/design-v2/evidence/showcase-desktop-1440.png",
   }
