@@ -1,11 +1,10 @@
-import { Canvas, useFrame } from "@react-three/fiber";
+import { lazy, Suspense } from "react";
+import { useMediaQuery } from "react-responsive";
 import HeroText from "../components/HeroText";
 import ParallaxBackground from "../components/ParallaxBackground";
-import { Astronaut } from "../components/Astronaut";
-import { useMediaQuery } from "react-responsive";
-import { easing } from "maath";
-import { Float } from "@react-three/drei";
-import { Suspense } from "react";
+import CanvasErrorBoundary from "../components/CanvasErrorBoundary";
+
+const HeroScene = lazy(() => import("../components/HeroScene"));
 
 const Hero = () => {
   const isMobile = useMediaQuery({ maxWidth: 853 });
@@ -17,31 +16,14 @@ const Hero = () => {
         className="absolute inset-0"
         style={{ width: "100vw", height: "100vh" }}
       >
-        <Canvas camera={{ position: [0, 1, 3] }}>
+        <CanvasErrorBoundary>
           <Suspense fallback={null}>
-            <Float>
-              <Astronaut
-                scale={isMobile && 0.23}
-                position={isMobile && [0, -1.5, 0]}
-              />
-            </Float>
-            <Rig />
+            <HeroScene isMobile={isMobile} />
           </Suspense>
-        </Canvas>
+        </CanvasErrorBoundary>
       </figure>
     </section>
   );
 };
-
-function Rig() {
-  return useFrame((state, delta) => {
-    easing.damp3(
-      state.camera.position,
-      [state.mouse.x / 10, 1 + state.mouse.y / 10, 3],
-      0.5,
-      delta
-    );
-  });
-}
 
 export default Hero;
