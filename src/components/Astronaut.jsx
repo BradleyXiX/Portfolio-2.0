@@ -11,7 +11,7 @@ import { useGLTF, useAnimations } from "@react-three/drei";
 import { useMotionValue, useSpring } from "motion/react";
 import { useFrame } from "@react-three/fiber";
 
-export function Astronaut(props) {
+export function Astronaut({ paused = false, ...props }) {
   const group = useRef();
   const { nodes, materials, animations } = useGLTF(
     "/models/tenhun_falling_spaceman_fanart.glb"
@@ -19,9 +19,15 @@ export function Astronaut(props) {
   const { actions } = useAnimations(animations, group);
   useEffect(() => {
     if (animations.length > 0) {
-      actions[animations[0].name]?.play();
+      const action = actions[animations[0].name];
+      if (action) {
+        if (!action.isRunning()) {
+          action.play();
+        }
+        action.paused = Boolean(paused);
+      }
     }
-  }, [actions, animations]);
+  }, [actions, animations, paused]);
 
   const yPosition = useMotionValue(5);
   const ySpring = useSpring(yPosition, { damping: 30 });
@@ -48,60 +54,70 @@ export function Astronaut(props) {
             <group name="metarig">
               <primitive object={nodes.metarig_rootJoint} />
               <skinnedMesh
+                frustumCulled={false}
                 name="Cube001_0"
                 geometry={nodes.Cube001_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube001_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Cube005_0"
                 geometry={nodes.Cube005_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube005_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Cube002_0"
                 geometry={nodes.Cube002_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube002_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Plane_0"
                 geometry={nodes.Plane_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Plane_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Cube008_0"
                 geometry={nodes.Cube008_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube008_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Cube004_0"
                 geometry={nodes.Cube004_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube004_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Cube003_0"
                 geometry={nodes.Cube003_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube003_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Cube_0"
                 geometry={nodes.Cube_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Cube009_0"
                 geometry={nodes.Cube009_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}
                 skeleton={nodes.Cube009_0.skeleton}
               />
               <skinnedMesh
+                frustumCulled={false}
                 name="Cube011_0"
                 geometry={nodes.Cube011_0.geometry}
                 material={materials["AstronautFallingTexture.png"]}

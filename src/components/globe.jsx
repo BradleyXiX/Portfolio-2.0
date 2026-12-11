@@ -2,7 +2,7 @@
 
 import createGlobe from "cobe";
 import { useMotionValue, useSpring } from "motion/react";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { useSectionActivity } from "../utils/useSectionActivity";
 
@@ -51,12 +51,38 @@ export function Globe({ className, canvasClassName, config = GLOBE_CONFIG }) {
     containerRef,
     { rootMargin: "100px 0px" }
   );
+  const [hasActivated, setHasActivated] = useState(false);
   const isVisibleRef = useRef(isVisible);
   const prefersReducedMotionRef = useRef(prefersReducedMotion);
   const shouldAnimateRef = useRef(shouldAnimate);
   isVisibleRef.current = isVisible;
   prefersReducedMotionRef.current = prefersReducedMotion;
   shouldAnimateRef.current = shouldAnimate;
+
+  useEffect(() => {
+    if (hasActivated) return undefined;
+    if (isVisible) {
+      setHasActivated(true);
+      return undefined;
+    }
+    const el = containerRef.current;
+    if (!el) return undefined;
+    if (typeof IntersectionObserver === "undefined") {
+      setHasActivated(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setHasActivated(true);
+          observer.disconnect();
+        }
+      },
+      { root: null, rootMargin: "350px 0px", threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasActivated, isVisible]);
 
   const r = useMotionValue(0);
   const rs = useSpring(r, {
@@ -120,6 +146,7 @@ export function Globe({ className, canvasClassName, config = GLOBE_CONFIG }) {
   };
 
   useEffect(() => {
+    if (!hasActivated) return undefined;
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
 
@@ -212,7 +239,7 @@ export function Globe({ className, canvasClassName, config = GLOBE_CONFIG }) {
       if (resizeObserver) resizeObserver.disconnect();
       window.removeEventListener("resize", onResize);
     };
-  }, [cancelPendingFrame, config, requestSingleFrame, rs]);
+  }, [cancelPendingFrame, config, hasActivated, requestSingleFrame, rs]);
 
   // Pause/resume cobe's underlying phenomenon RAF + WebGL loop
   useEffect(() => {

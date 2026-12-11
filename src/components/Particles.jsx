@@ -1,5 +1,5 @@
 import { twMerge } from "tailwind-merge";
-import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSectionActivity } from "../utils/useSectionActivity";
 
 function hexToRgb(hex) {
@@ -52,6 +52,32 @@ export const Particles = ({
     canvasContainerRef,
     { rootMargin: "100px 0px" }
   );
+  const [hasActivated, setHasActivated] = useState(false);
+
+  useEffect(() => {
+    if (hasActivated) return undefined;
+    if (isVisible) {
+      setHasActivated(true);
+      return undefined;
+    }
+    const el = canvasContainerRef.current;
+    if (!el) return undefined;
+    if (typeof IntersectionObserver === "undefined") {
+      setHasActivated(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setHasActivated(true);
+          observer.disconnect();
+        }
+      },
+      { root: null, rootMargin: "350px 0px", threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasActivated, isVisible]);
 
   const rgb = useMemo(() => hexToRgb(color), [color]);
 
@@ -141,6 +167,7 @@ export const Particles = ({
 
   // Initialize canvas and handle debounced viewport resize
   useEffect(() => {
+    if (!hasActivated) return undefined;
     if (canvasRef.current) {
       context.current = canvasRef.current.getContext("2d");
     }
@@ -162,7 +189,7 @@ export const Particles = ({
       }
       window.removeEventListener("resize", handleResize);
     };
-  }, [initCanvas, refresh]);
+  }, [hasActivated, initCanvas, refresh]);
 
   // Ref-based pointer tracking with cached bounds (zero React setState on mousemove)
   useEffect(() => {
