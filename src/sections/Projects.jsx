@@ -1,54 +1,100 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { myProjects } from "../constants";
-import { EditorialProjectPanel } from "../components/EditorialProjectPanel";
+import { ProjectCaseStudyTheater } from "../components/ProjectCaseStudyTheater";
+import { useSectionActivity } from "../utils/useSectionActivity";
 import "./projects-gallery.css";
 
 const Projects = () => {
   const sectionRef = useRef(null);
-  // Exactly one active project panel; defaults to first project
+  const warmedRef = useRef(false);
+  const mountedRef = useRef(true);
   const [activeProjectId, setActiveProjectId] = useState(
     myProjects && myProjects.length > 0 ? myProjects[0].id : null
   );
+  const [renderWarmState, setRenderWarmState] = useState("idle");
+
+  const { isVisible, shouldAnimate } = useSectionActivity(sectionRef, {
+    rootMargin: "200px 0px",
+  });
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   // Honor direct /#Projects fragment loads after SPA mount using CSS scroll-margin-top
-  useEffect(() => {
-    if (window.location.hash === "#Projects" && sectionRef.current) {
-      sectionRef.current.scrollIntoView({ behavior: "auto", block: "start" });
+  useLayoutEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.location.hash === "#Projects" &&
+      sectionRef.current
+    ) {
+      sectionRef.current.scrollIntoView({ behavior: "instant", block: "start" });
     }
   }, []);
 
-  const handleSelect = (id) => {
-    // Exactly one active panel; activating it again keeps it open
-    setActiveProjectId(id);
-  };
+  // Passively wake Render-hosted demo once #Projects approaches the viewport
+  useEffect(() => {
+    if (!isVisible || warmedRef.current) return undefined;
+    const coldTarget = myProjects.find(
+      (project) => project.deployment?.mode === "cold-wake" && project.deployment?.warmUrl
+    );
+    if (!coldTarget) return undefined;
+
+    warmedRef.current = true;
+    setRenderWarmState("warming");
+
+    fetch(coldTarget.deployment.warmUrl, {
+      method: "GET",
+      mode: "no-cors",
+      cache: "no-store",
+    })
+      .then(() => {
+        if (mountedRef.current) {
+          setRenderWarmState("ready");
+        }
+      })
+      .catch(() => {
+        if (mountedRef.current) {
+          setRenderWarmState("idle");
+        }
+      });
+
+    return undefined;
+  }, [isVisible]);
 
   return (
     <section
       id="Projects"
       ref={sectionRef}
-      className="projects-gallery-section c-space section-spacing"
+      aria-labelledby="projects-heading"
+      className="projects-theater-section c-space section-spacing"
     >
-      <div className="projects-header-block">
-        <p className="projects-kicker">Selected Work / 01&ndash;05</p>
-        <h2 className="text-heading text-white">Featured Engineering Projects</h2>
-        <p className="projects-intro">
-          A selection of tools for clearer workflows, useful data, and better web experiences.
-        </p>
-      </div>
-
-      <div className="projects-gallery-container">
-        <div className="projects-editorial-gallery">
-          {myProjects.map((project, index) => (
-            <EditorialProjectPanel
-              key={project.id}
-              project={project}
-              index={index}
-              isActive={activeProjectId === project.id}
-              onSelect={handleSelect}
-            />
-          ))}
+      <header className="projects-intro-row">
+        <div className="projects-intro-lead">
+          <div className="projects-eyebrow-row">
+            <p className="projects-kicker">Selected Work / 01–05</p>
+            <span className="projects-eyebrow-rule" aria-hidden="true" />
+          </div>
+          <h2 id="projects-heading" className="projects-heading">
+            Featured Engineering Projects
+          </h2>
         </div>
-      </div>
+        <p className="projects-intro-summary">
+          Production web applications, retrieval consoles, and data workflows.
+          Inspect each build as a live interface or an interactive system schematic.
+        </p>
+      </header>
+
+      <ProjectCaseStudyTheater
+        projects={myProjects}
+        activeProjectId={activeProjectId}
+        onSelectProject={setActiveProjectId}
+        renderWarmState={renderWarmState}
+        shouldAnimate={shouldAnimate}
+      />
     </section>
   );
 };
