@@ -16,7 +16,7 @@ const HeroText = () => {
           variants={variants}
           initial="hidden"
           animate="visible"
-          transition={{ delay: 1 }}
+          transition={{ delay: 0.06 }}
         >
           Hi, I'm Bradley
         </motion.h1>
@@ -26,7 +26,7 @@ const HeroText = () => {
             variants={variants}
             initial="hidden"
             animate="visible"
-            transition={{ delay: 1.2 }}
+            transition={{ delay: 0.14 }}
           >
             A Developer <br /> Dedicated to Crafting
           </motion.p>
@@ -34,7 +34,7 @@ const HeroText = () => {
             variants={variants}
             initial="hidden"
             animate="visible"
-            transition={{ delay: 1.5 }}
+            transition={{ delay: 0.22 }}
           >
             <FlipWords
               words={words}
@@ -46,7 +46,7 @@ const HeroText = () => {
             variants={variants}
             initial="hidden"
             animate="visible"
-            transition={{ delay: 1.8 }}
+            transition={{ delay: 0.3 }}
           >
             Web Solutions
           </motion.p>
@@ -59,7 +59,7 @@ const HeroText = () => {
           variants={variants}
           initial="hidden"
           animate="visible"
-          transition={{ delay: 1 }}
+          transition={{ delay: 0.06 }}
         >
           Hi, I'm Bradley
         </motion.p>
@@ -69,7 +69,7 @@ const HeroText = () => {
             variants={variants}
             initial="hidden"
             animate="visible"
-            transition={{ delay: 1.2 }}
+            transition={{ delay: 0.14 }}
           >
             I Build
           </motion.p>
@@ -77,11 +77,11 @@ const HeroText = () => {
             variants={variants}
             initial="hidden"
             animate="visible"
-            transition={{ delay: 1.5 }}
+            transition={{ delay: 0.22 }}
           >
             <FlipWords
               words={words}
-              className="font-bold text-white text-7xl"
+              className="font-bold text-white text-7xl max-[380px]:text-5xl"
             />
           </motion.div>
           <motion.p
@@ -89,7 +89,7 @@ const HeroText = () => {
             variants={variants}
             initial="hidden"
             animate="visible"
-            transition={{ delay: 1.8 }}
+            transition={{ delay: 0.3 }}
           >
             Software Applications
           </motion.p>
