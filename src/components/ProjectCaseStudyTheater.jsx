@@ -31,10 +31,10 @@ function canUseFinePointerTilt() {
 function getDeploymentBadge(deployment, renderWarmState) {
   if (!deployment) return null;
   if (deployment.mode === "cold-wake") {
-    if (renderWarmState === "ready") {
+    if (renderWarmState === "attempted") {
       return {
-        tone: "ready",
-        label: deployment.labelReady || "Render · Instance awake",
+        tone: "attempted",
+        label: deployment.labelAttempted || "Render · Pre-warm requested",
       };
     }
     if (renderWarmState === "warming") {

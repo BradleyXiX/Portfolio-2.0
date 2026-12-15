@@ -288,8 +288,7 @@
   flex-shrink: 0;
 }
 
-.projects-deploy-pill.is-instant .projects-deploy-led,
-.projects-deploy-pill.is-ready .projects-deploy-led {
+.projects-deploy-pill.is-instant .projects-deploy-led {
   background: var(--proj-mint);
 }
 

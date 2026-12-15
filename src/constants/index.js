@@ -99,7 +99,7 @@ export const myProjects = [
       warmUrl: "https://supportgenius-ai.onrender.com/",
       labelIdle: "Render · On-demand instance",
       labelWarming: "Render · Waking instance",
-      labelReady: "Render · Instance awake",
+      labelAttempted: "Render · Pre-warm requested",
     },
     description:
       "A customer support console combining vector retrieval over indexed business documents with server-configured model options.",

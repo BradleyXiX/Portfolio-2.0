@@ -4,6 +4,8 @@ import { ProjectCaseStudyTheater } from "../components/ProjectCaseStudyTheater";
 import { useSectionActivity } from "../utils/useSectionActivity";
 import "./projects-gallery.css";
 
+const PREWARM_MARGIN_PX = 200;
+
 const Projects = () => {
   const sectionRef = useRef(null);
   const warmedRef = useRef(false);
@@ -13,7 +15,7 @@ const Projects = () => {
   );
   const [renderWarmState, setRenderWarmState] = useState("idle");
 
-  const { isVisible, shouldAnimate } = useSectionActivity(sectionRef, {
+  const { shouldAnimate } = useSectionActivity(sectionRef, {
     rootMargin: "200px 0px",
   });
 
@@ -35,35 +37,102 @@ const Projects = () => {
     }
   }, []);
 
-  // Passively wake Render-hosted demo once #Projects approaches the viewport
+  // Passively wake Render-hosted demo only after confirmed proximity to #Projects
   useEffect(() => {
-    if (!isVisible || warmedRef.current) return undefined;
+    if (warmedRef.current) return undefined;
+    const element = sectionRef.current;
+    if (!element) return undefined;
+
     const coldTarget = myProjects.find(
-      (project) => project.deployment?.mode === "cold-wake" && project.deployment?.warmUrl
+      (project) =>
+        project.deployment?.mode === "cold-wake" && project.deployment?.warmUrl
     );
     if (!coldTarget) return undefined;
 
-    warmedRef.current = true;
-    setRenderWarmState("warming");
+    let observer = null;
+    let inProximity = false;
 
-    fetch(coldTarget.deployment.warmUrl, {
-      method: "GET",
-      mode: "no-cors",
-      cache: "no-store",
-    })
-      .then(() => {
-        if (mountedRef.current) {
-          setRenderWarmState("ready");
-        }
+    const cleanup = () => {
+      if (observer) {
+        observer.disconnect();
+        observer = null;
+      }
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", onVisibilityChange);
+      }
+    };
+
+    const triggerWarmup = () => {
+      if (warmedRef.current) return false;
+      if (
+        typeof document !== "undefined" &&
+        document.visibilityState === "hidden"
+      ) {
+        return false;
+      }
+
+      warmedRef.current = true;
+      setRenderWarmState("warming");
+      cleanup();
+
+      fetch(coldTarget.deployment.warmUrl, {
+        method: "GET",
+        mode: "no-cors",
+        cache: "no-store",
       })
-      .catch(() => {
-        if (mountedRef.current) {
-          setRenderWarmState("idle");
-        }
-      });
+        .then(() => {
+          if (mountedRef.current) {
+            setRenderWarmState("attempted");
+          }
+        })
+        .catch(() => {
+          if (mountedRef.current) {
+            setRenderWarmState("idle");
+          }
+        });
 
-    return undefined;
-  }, [isVisible]);
+      return true;
+    };
+
+    const onVisibilityChange = () => {
+      if (inProximity) {
+        triggerWarmup();
+      }
+    };
+
+    const rect = element.getBoundingClientRect();
+    const vh = typeof window !== "undefined" ? window.innerHeight || 0 : 0;
+    const isDisplayed = rect.width > 0 || rect.height > 0;
+    inProximity =
+      isDisplayed &&
+      rect.bottom > -PREWARM_MARGIN_PX &&
+      rect.top < vh + PREWARM_MARGIN_PX;
+
+    if (inProximity && triggerWarmup()) {
+      return undefined;
+    }
+
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", onVisibilityChange);
+    }
+
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[entries.length - 1];
+          if (!entry) return;
+          inProximity = entry.isIntersecting;
+          if (inProximity) {
+            triggerWarmup();
+          }
+        },
+        { root: null, rootMargin: `${PREWARM_MARGIN_PX}px 0px`, threshold: 0 }
+      );
+      observer.observe(element);
+    }
+
+    return cleanup;
+  }, []);
 
   return (
     <section
