@@ -100,31 +100,33 @@ export const EditorialProjectPanel = ({
       >
         {isActive ? (
           <div className="projects-expanded-inner">
-            {/* Prominent Media Frame with reserved 16:10 aspect ratio */}
-            <div className="projects-media-frame">
-              {project.image && !imageFailed ? (
-                <img
-                  src={project.image}
-                  alt={project.imageAlt || `${project.title} preview`}
-                  width={project.imageDimensions?.width || 1440}
-                  height={project.imageDimensions?.height || 900}
-                  loading={index === 0 ? "eager" : "lazy"}
-                  decoding="async"
-                  onError={() => setImageFailed(true)}
-                  className="projects-screenshot"
-                />
-              ) : (
-                <div
-                  className="projects-media-fallback"
-                  role="img"
-                  aria-label="Preview image unavailable"
-                >
-                  <span className="projects-media-fallback-title">{project.title}</span>
-                  <span className="projects-media-fallback-text">
-                    Preview image temporarily unavailable
-                  </span>
-                </div>
-              )}
+            {/* Recessed gallery matte staging the 16:10 media plate */}
+            <div className="projects-media-stage">
+              <div className="projects-media-frame">
+                {project.image && !imageFailed ? (
+                  <img
+                    src={project.image}
+                    alt={project.imageAlt || `${project.title} preview`}
+                    width={project.imageDimensions?.width || 1440}
+                    height={project.imageDimensions?.height || 900}
+                    loading={index === 0 ? "eager" : "lazy"}
+                    decoding="async"
+                    onError={() => setImageFailed(true)}
+                    className="projects-screenshot"
+                  />
+                ) : (
+                  <div
+                    className="projects-media-fallback"
+                    role="img"
+                    aria-label="Preview image unavailable"
+                  >
+                    <span className="projects-media-fallback-title">{project.title}</span>
+                    <span className="projects-media-fallback-text">
+                      Preview image temporarily unavailable
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Concise Story, Capped Stack Ledger, and Action Links */}
