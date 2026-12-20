@@ -6,24 +6,29 @@ import React, { useState } from "react";
  * 1. A persistent real button trigger that remains in the DOM at all times, across active/inactive states and all viewports.
  * 2. A persistent content region shell with stable ID matching aria-controls.
  * 3. Inactive regions are hidden visually and from keyboard/screen-readers (hidden attribute + inert={!isActive}).
- * 4. Dedicated inner content wrapper (.projects-expanded-inner) with 150ms CSS opacity fade animation for immediate content availability without interaction delay.
- * 5. Expanded content prioritizes screenshot, title, short description, up to 3 visible stack tags, and two external actions.
+ * 4. Dedicated inner content wrapper (.projects-expanded-inner) with 150ms CSS compositor entrance.
+ * 5. Expanded content prioritizes screenshot, title, short description, capped editorial stack ledger (max 3 visible), and two external actions.
  * 6. Detailed implementation bullets are housed in an optional native <details> disclosure.
  */
 export const EditorialProjectPanel = ({
   project,
   index,
+  totalCount = 5,
   isActive,
   onSelect,
 }) => {
   const [imageFailed, setImageFailed] = useState(false);
   const formattedIndex = String(index + 1).padStart(2, "0");
+  const formattedTotal = String(totalCount).padStart(2, "0");
   const panelId = `project-panel-${project.id}`;
   const buttonId = `project-trigger-${project.id}`;
 
   // Limit visible stack to at most 3 items
   const primaryStack = project.visibleStack ? project.visibleStack.slice(0, 3) : [];
-  const extraStack = project.visibleStack && project.visibleStack.length > 3 ? project.visibleStack.slice(3) : [];
+  const extraStack =
+    project.visibleStack && project.visibleStack.length > 3
+      ? project.visibleStack.slice(3)
+      : [];
 
   return (
     <div
@@ -46,13 +51,40 @@ export const EditorialProjectPanel = ({
       >
         <div className="projects-trigger-content">
           <span className="projects-trigger-number">{formattedIndex}</span>
+          <span className="projects-trigger-divider" aria-hidden="true" />
           <span className="projects-trigger-title">{project.title}</span>
           <span className="projects-trigger-category" aria-hidden="true">
-            &bull; {project.category}
+            {project.category}
           </span>
         </div>
-        <span className="projects-trigger-state" aria-hidden="true">
-          {isActive ? "Selected" : "Open"}
+
+        <span className="projects-trigger-indicator" aria-hidden="true">
+          {isActive ? (
+            <>
+              <span className="projects-active-dot" />
+              <span className="projects-folio-counter">
+                {formattedIndex} / {formattedTotal}
+              </span>
+              <span className="projects-mobile-state-label">Viewing</span>
+            </>
+          ) : (
+            <>
+              <span className="projects-mobile-state-label">View</span>
+              <svg
+                className="projects-trigger-plus"
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M7 2.25v9.5M2.25 7h9.5" />
+              </svg>
+            </>
+          )}
         </span>
       </button>
 
@@ -82,21 +114,25 @@ export const EditorialProjectPanel = ({
                   className="projects-screenshot"
                 />
               ) : (
-                <div className="projects-media-fallback" role="img" aria-label="Preview image unavailable">
+                <div
+                  className="projects-media-fallback"
+                  role="img"
+                  aria-label="Preview image unavailable"
+                >
                   <span className="projects-media-fallback-title">{project.title}</span>
-                  <span className="projects-media-fallback-text">Preview image temporarily unavailable</span>
+                  <span className="projects-media-fallback-text">
+                    Preview image temporarily unavailable
+                  </span>
                 </div>
               )}
             </div>
 
-            {/* Concise Story, Capped Stack, and Action Links */}
+            {/* Concise Story, Capped Stack Ledger, and Action Links */}
             <div className="projects-story-block">
               <div className="projects-story-header">
-                <div>
-                  <span className="projects-category-badge">
-                    <span aria-hidden="true">/</span> {formattedIndex} &mdash; {project.category}
-                  </span>
-                  <h3 className="projects-panel-title mt-1">{project.title}</h3>
+                <div className="projects-story-heading-group">
+                  <span className="projects-category-badge">{project.category}</span>
+                  <h3 className="projects-panel-title">{project.title}</h3>
                 </div>
 
                 <div className="projects-actions-row">
@@ -107,20 +143,20 @@ export const EditorialProjectPanel = ({
                       rel="noopener noreferrer"
                       className="projects-action-btn-primary"
                     >
-                      View project
+                      <span>View project</span>
                       <svg
-                        className="w-4 h-4"
+                        className="projects-action-icon"
+                        width="15"
+                        height="15"
+                        viewBox="0 0 16 16"
                         fill="none"
                         stroke="currentColor"
-                        viewBox="0 0 24 24"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                         aria-hidden="true"
                       >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                        />
+                        <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10" />
                       </svg>
                     </a>
                   ) : null}
@@ -131,11 +167,13 @@ export const EditorialProjectPanel = ({
                       rel="noopener noreferrer"
                       className="projects-action-btn-secondary"
                     >
-                      Source code
+                      <span>Source code</span>
                       <svg
-                        className="w-4 h-4"
-                        fill="currentColor"
+                        className="projects-action-icon"
+                        width="15"
+                        height="15"
                         viewBox="0 0 24 24"
+                        fill="currentColor"
                         aria-hidden="true"
                       >
                         <path
@@ -151,19 +189,25 @@ export const EditorialProjectPanel = ({
 
               <p className="projects-description">{project.description}</p>
 
-              {/* At most 3 visible technology labels */}
+              {/* Editorial stack ledger (at most 3 visible technology labels) */}
               {primaryStack.length > 0 ? (
                 <div className="projects-stack-row">
-                  {primaryStack.map((tech, tIdx) => (
-                    <span key={tIdx} className="projects-stack-tag">
-                      {tech}
-                    </span>
-                  ))}
-                  {extraStack.length > 0 ? (
-                    <span className="projects-stack-more">
-                      +{extraStack.length} more
-                    </span>
-                  ) : null}
+                  <span className="projects-stack-label">Stack</span>
+                  <div className="projects-stack-list">
+                    {primaryStack.map((tech, tIdx) => (
+                      <React.Fragment key={tech}>
+                        {tIdx > 0 ? (
+                          <span className="projects-stack-sep" aria-hidden="true">
+                            &middot;
+                          </span>
+                        ) : null}
+                        <span className="projects-stack-tag">{tech}</span>
+                      </React.Fragment>
+                    ))}
+                    {extraStack.length > 0 ? (
+                      <span className="projects-stack-more">+{extraStack.length} more</span>
+                    ) : null}
+                  </div>
                 </div>
               ) : null}
 
@@ -172,22 +216,41 @@ export const EditorialProjectPanel = ({
                 <details className="projects-details-disclosure">
                   <summary className="projects-details-summary">
                     <span>Engineering implementation details</span>
-                    <span className="projects-disclosure-icon" aria-hidden="true">&rsaquo;</span>
+                    <svg
+                      className="projects-disclosure-icon"
+                      width="15"
+                      height="15"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 3.5L10.5 8 6 12.5" />
+                    </svg>
                   </summary>
                   <div className="projects-details-content">
                     <ul className="projects-bullets">
                       {project.subDescription.map((bullet, bIdx) => (
                         <li key={bIdx} className="projects-bullet-item">
-                          <span className="projects-bullet-dot" aria-hidden="true" />
+                          <span className="projects-bullet-num" aria-hidden="true">
+                            {String(bIdx + 1).padStart(2, "0")}
+                          </span>
                           <span>{bullet}</span>
                         </li>
                       ))}
                     </ul>
                     {extraStack.length > 0 ? (
-                      <div className="projects-extra-stack mt-3">
-                        <span className="text-xs text-neutral-400">Additional technologies: </span>
-                        <span className="text-xs text-neutral-300">{extraStack.join(", ")}</span>
-                      </div>
+                      <p className="projects-extra-stack">
+                        <span className="projects-extra-stack-label">
+                          Additional technologies:{" "}
+                        </span>
+                        <span className="projects-extra-stack-value">
+                          {extraStack.join(" · ")}
+                        </span>
+                      </p>
                     ) : null}
                   </div>
                 </details>

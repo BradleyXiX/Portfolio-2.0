@@ -28,13 +28,22 @@ const Projects = () => {
       ref={sectionRef}
       className="projects-gallery-section c-space section-spacing"
     >
-      <div className="projects-header-block">
-        <p className="projects-kicker">Selected Work / 01&ndash;05</p>
-        <h2 className="text-heading text-white">Featured Engineering Projects</h2>
+      <header className="projects-header-block">
+        <div className="projects-header-lead">
+          <div className="projects-kicker-row">
+            <p className="projects-kicker">
+              Selected Work / 01&ndash;{String(myProjects.length).padStart(2, "0")}
+            </p>
+            <span className="projects-kicker-rule" aria-hidden="true" />
+          </div>
+          <h2 id="projects-heading" className="projects-heading">
+            Featured Engineering Projects
+          </h2>
+        </div>
         <p className="projects-intro">
           A selection of tools for clearer workflows, useful data, and better web experiences.
         </p>
-      </div>
+      </header>
 
       <div className="projects-gallery-container">
         <div className="projects-editorial-gallery">
@@ -43,6 +52,7 @@ const Projects = () => {
               key={project.id}
               project={project}
               index={index}
+              totalCount={myProjects.length}
               isActive={activeProjectId === project.id}
               onSelect={handleSelect}
             />
