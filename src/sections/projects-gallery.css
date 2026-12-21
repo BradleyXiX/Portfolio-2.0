@@ -7,6 +7,7 @@
   --proj-stage-elevated: #10152e;
   --proj-xray-bg: #070a18;
   --proj-ink: #f3f0e8;
+  --proj-ink-secondary: #cfd4de;
   --proj-ink-muted: #b4bac7;
   --proj-sand: #d6995c;
   --proj-sand-hover: #e1aa72;
@@ -112,14 +113,17 @@
   text-align: left;
   cursor: pointer;
   flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
   transition-property: background-color, color;
   transition-duration: 160ms;
   transition-timing-function: ease-out;
 }
 
-.projects-rail-tab:hover {
-  color: var(--proj-ink);
-  background: rgba(255, 255, 255, 0.04);
+@media (hover: hover) {
+  .projects-rail-tab:hover {
+    color: var(--proj-ink);
+    background: rgba(255, 255, 255, 0.04);
+  }
 }
 
 .projects-rail-tab:focus-visible {
@@ -201,7 +205,7 @@
   border: 1px solid var(--proj-rule-strong);
   border-radius: 0.875rem;
   overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 60px rgba(0, 0, 0, 0.42);
 }
 
 .projects-stage-shell::before {
@@ -220,7 +224,7 @@
   transition-timing-function: ease-out;
 }
 
-@media (pointer: fine) {
+@media (hover: hover) and (pointer: fine) {
   .projects-stage-shell:hover::before {
     opacity: 1;
   }
@@ -334,13 +338,16 @@
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition-property: color;
   transition-duration: 150ms;
   transition-timing-function: ease-out;
 }
 
-.projects-mode-btn:hover {
-  color: var(--proj-ink);
+@media (hover: hover) {
+  .projects-mode-btn:hover {
+    color: var(--proj-ink);
+  }
 }
 
 .projects-mode-btn:focus-visible {
@@ -416,6 +423,8 @@
   padding: 1.5rem;
   text-align: center;
   background: var(--proj-xray-bg);
+  border: 1px dashed var(--proj-rule-strong);
+  border-radius: inherit;
   color: var(--proj-ink-muted);
   gap: 0.5rem;
 }
@@ -534,14 +543,17 @@
   color: var(--proj-ink);
   text-align: left;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition-property: border-color, background-color, transform;
   transition-duration: 160ms;
   transition-timing-function: ease-out;
 }
 
-.projects-xray-node:hover {
-  border-color: rgba(214, 153, 92, 0.5);
-  background: var(--proj-stage-elevated);
+@media (hover: hover) {
+  .projects-xray-node:hover {
+    border-color: rgba(214, 153, 92, 0.5);
+    background: var(--proj-stage-elevated);
+  }
 }
 
 .projects-xray-node:active {
@@ -729,19 +741,33 @@
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
+  scroll-margin-block: 4rem;
+  -webkit-tap-highlight-color: transparent;
   transition-property: background-color, border-color, color, transform;
   transition-duration: 150ms;
   transition-timing-function: ease-out;
 }
 
 .projects-action-btn-primary {
+  padding: 0.55rem 0.95rem 0.55rem 1.125rem;
   background: var(--proj-sand);
   color: #080a16;
   border: 1px solid transparent;
 }
 
-.projects-action-btn-primary:hover {
-  background: var(--proj-sand-hover);
+@media (hover: hover) {
+  .projects-action-btn-primary:hover {
+    background: var(--proj-sand-hover);
+  }
+
+  .projects-action-btn-primary:hover .projects-action-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .projects-action-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(214, 153, 92, 0.45);
+  }
 }
 
 .projects-action-btn-primary:active,
@@ -763,19 +789,11 @@
   transition-timing-function: ease-out;
 }
 
-.projects-action-btn-primary:hover .projects-action-arrow {
-  transform: translate(2px, -2px);
-}
-
 .projects-action-btn-secondary {
+  padding: 0.55rem 1.1rem 0.55rem 0.95rem;
   background: rgba(255, 255, 255, 0.04);
   color: var(--proj-ink);
   border: 1px solid var(--proj-rule-strong);
-}
-
-.projects-action-btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.28);
 }
 
 .projects-action-github {
@@ -788,7 +806,7 @@
   margin: 0;
   font-size: 0.95rem;
   line-height: 1.6;
-  color: var(--proj-ink-muted);
+  color: var(--proj-ink-secondary);
   max-width: 66ch;
   text-wrap: pretty;
 }
@@ -839,7 +857,22 @@
   color: var(--proj-sand);
   cursor: pointer;
   list-style: none;
-  user-select: none;
+  border-radius: 0.25rem;
+  scroll-margin-block: 4rem;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+.projects-details-disclosure[open] .projects-details-summary {
+  color: var(--proj-sand-hover);
+}
+
+@media (hover: hover) {
+  .projects-details-summary:hover {
+    color: var(--proj-sand-hover);
+  }
 }
 
 .projects-details-summary::-webkit-details-marker {
@@ -853,8 +886,8 @@
 }
 
 .projects-disclosure-icon {
-  font-size: 1.25rem;
-  line-height: 1;
+  flex-shrink: 0;
+  color: var(--proj-sand);
   transition-property: transform;
   transition-duration: 150ms;
   transition-timing-function: ease-out;
@@ -865,7 +898,8 @@
 }
 
 .projects-details-content {
-  margin-top: 0.75rem;
+  margin-top: 0.625rem;
+  padding-bottom: 0.25rem;
 }
 
 .projects-bullets {
@@ -879,20 +913,20 @@
 
 .projects-bullet-item {
   display: flex;
-  align-items: flex-start;
-  gap: 0.625rem;
+  align-items: baseline;
+  gap: 0.75rem;
   font-size: 0.875rem;
   line-height: 1.55;
-  color: var(--proj-ink-muted);
+  color: var(--proj-ink-secondary);
   text-wrap: pretty;
 }
 
-.projects-bullet-dot {
-  width: 0.3125rem;
-  height: 0.3125rem;
-  border-radius: 9999px;
-  background: var(--proj-sand);
-  margin-top: 0.45rem;
+.projects-bullet-num {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--proj-sand);
   flex-shrink: 0;
 }
 
@@ -984,8 +1018,10 @@
     border-bottom: none;
   }
 
-  .projects-rail-tab:hover .projects-rail-title {
-    transform: translateX(3px);
+  @media (hover: hover) {
+    .projects-rail-tab:hover .projects-rail-title {
+      transform: translateX(3px);
+    }
   }
 
   .projects-rail-indicator {
@@ -1047,6 +1083,12 @@
   .projects-xray-bus-pulse.is-running {
     animation: none !important;
     opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .projects-xray-node:active,
+  .projects-action-btn-primary:active,
+  .projects-action-btn-secondary:active {
     transform: none !important;
   }
 }

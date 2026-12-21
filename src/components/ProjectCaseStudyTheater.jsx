@@ -458,18 +458,28 @@ export function ProjectCaseStudyTheater({
               <details className="projects-details-disclosure">
                 <summary className="projects-details-summary">
                   <span>Implementation notes</span>
-                  <span className="projects-disclosure-icon" aria-hidden="true">
-                    &rsaquo;
-                  </span>
+                  <svg
+                    className="projects-disclosure-icon"
+                    width="15"
+                    height="15"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 3.5L10.5 8 6 12.5" />
+                  </svg>
                 </summary>
                 <div className="projects-details-content">
                   <ul className="projects-bullets">
                     {activeProject.subDescription.map((bullet, bIdx) => (
                       <li key={bIdx} className="projects-bullet-item">
-                        <span
-                          className="projects-bullet-dot"
-                          aria-hidden="true"
-                        />
+                        <span className="projects-bullet-num" aria-hidden="true">
+                          {String(bIdx + 1).padStart(2, "0")}
+                        </span>
                         <span>{bullet}</span>
                       </li>
                     ))}
